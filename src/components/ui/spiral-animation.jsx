@@ -124,11 +124,12 @@ class Star {
 }
 
 class AnimationController {
-    constructor(canvas, ctx, dpr, size) {
+    constructor(canvas, ctx, dpr, size, onCycleComplete) {
         this.canvas = canvas;
         this.ctx = ctx;
         this.dpr = dpr;
         this.size = size;
+        this.onCycleComplete = onCycleComplete;
         this.time = 0;
         this.stars = [];
         
@@ -175,7 +176,8 @@ class AnimationController {
                 duration: 8,
                 repeat: -1,
                 ease: "none",
-                onUpdate: () => this.render()
+                onUpdate: () => this.render(),
+                onRepeat: () => this.onCycleComplete?.()
             });
     }
     
@@ -331,11 +333,16 @@ class AnimationController {
     }
 }
 
-export function SpiralAnimation() {
+export function SpiralAnimation({ onCycleComplete } = {}) {
     const canvasRef = useRef(null);
     const animationRef = useRef(null);
+    const onCompleteRef = useRef(onCycleComplete);
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const containerRef = useRef(null);
+
+    useEffect(() => {
+        onCompleteRef.current = onCycleComplete;
+    }, [onCycleComplete]);
     
     useEffect(() => {
         const handleResize = () => {
@@ -376,7 +383,9 @@ export function SpiralAnimation() {
         
         ctx.scale(dpr, dpr);
         
-        animationRef.current = new AnimationController(canvas, ctx, dpr, size);
+        animationRef.current = new AnimationController(canvas, ctx, dpr, size, () => {
+            onCompleteRef.current?.();
+        });
         
         return () => {
             if (animationRef.current) {

@@ -112,15 +112,22 @@ function sampleContinentsFromImage(img) {
   return landPoints.length > 200 ? landPoints : buildFallbackPoints();
 }
 
-export function GlobeInteractive({ className = "", speed = 0.0042 }) {
+export function GlobeInteractive({ className = "", speed = 0.0042, onCycleComplete }) {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
+  const onCycleCompleteRef = useRef(onCycleComplete);
+
+  useEffect(() => {
+    onCycleCompleteRef.current = onCycleComplete;
+  }, [onCycleComplete]);
 
   // Start facing South America (Entre Ríos is at lon -58.23° -> phi ≈ +1.02 rad)
   const phiRef = useRef(1.02);
   const thetaRef = useRef(0.26);
   const velRef = useRef({ phi: 0, theta: 0 });
   const dragRef = useRef(null);
+  const autoRotatedRef = useRef(0);
+  const cycleFiredRef = useRef(false);
   const landPointsRef = useRef(buildFallbackPoints());
 
   const [labels, setLabels] = useState(
@@ -208,6 +215,12 @@ export function GlobeInteractive({ className = "", speed = 0.0042 }) {
 
       if (!dragRef.current) {
         phiRef.current += speed + velRef.current.phi;
+        autoRotatedRef.current += Math.abs(speed);
+        if (!cycleFiredRef.current && autoRotatedRef.current >= Math.PI * 2) {
+          cycleFiredRef.current = true;
+          autoRotatedRef.current = 0;
+          onCycleCompleteRef.current?.();
+        }
         thetaRef.current = Math.max(
           -0.68,
           Math.min(0.78, thetaRef.current + velRef.current.theta)

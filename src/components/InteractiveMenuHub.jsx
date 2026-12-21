@@ -32,31 +32,61 @@ const MENU_ITEMS = {
 };
 
 function MinimalGallery({ language }) {
+  // Order: 0 = Spiral ("Bienvenido"), 1 = 3D Globe (1 full 360° turn), 2 = Isometric Grid
   const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoveringGrid, setHoveringGrid] = useState(false);
 
   const tabs = [
-    { id: 'globe', label: language === 'es' ? 'Globo' : 'Globe', icon: Globe2 },
-    { id: 'spiral', label: language === 'es' ? 'Espiral' : 'Spiral', icon: Sparkles },
+    { id: 'spiral', label: language === 'es' ? 'Bienvenido' : 'Welcome', icon: Sparkles },
+    { id: 'globe', label: language === 'es' ? 'Globo 3D' : '3D Globe', icon: Globe2 },
     { id: 'boxes', label: language === 'es' ? 'Grilla' : 'Grid', icon: Grid3X3 },
   ];
 
+  // Auto-advance Grid slide after 7s when user is not actively hovering it
   useEffect(() => {
-    if (paused) return;
-    const id = setInterval(() => setSlide((s) => (s + 1) % 3), 9000);
-    return () => clearInterval(id);
-  }, [paused]);
+    if (slide !== 2 || hoveringGrid) return;
+    const id = setTimeout(() => setSlide(0), 7000);
+    return () => clearTimeout(id);
+  }, [slide, hoveringGrid]);
 
   return (
-    <div
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="flex flex-col items-center w-full max-w-[400px] mx-auto"
-    >
+    <div className="flex flex-col items-center w-full max-w-[400px] mx-auto">
       {/* Clean Borderless-Feel Stage */}
-      <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-[#0A0C12]/70 border border-white/[0.06]">
+      <div
+        onMouseEnter={() => {
+          if (slide === 2) setHoveringGrid(true);
+        }}
+        onMouseLeave={() => setHoveringGrid(false)}
+        className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-[#0A0C12]/70 border border-white/[0.06]"
+      >
         <AnimatePresence mode="wait">
           {slide === 0 && (
+            <motion.div
+              key="spiral"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45 }}
+              className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_50%,rgba(184,255,60,0.07),#0A0C12_72%)]"
+            >
+              <SpiralAnimation onCycleComplete={() => setSlide(1)} />
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 text-center px-6"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-[#B8FF3C] mb-2">
+                  FACUNDO PAIS
+                </span>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-[0.22em] uppercase text-[#F4F4F2] drop-shadow-[0_0_24px_rgba(184,255,60,0.35)]">
+                  {language === 'es' ? 'Bienvenido' : 'Welcome'}
+                </h3>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {slide === 1 && (
             <motion.div
               key="globe"
               initial={{ opacity: 0, scale: 0.96 }}
@@ -65,20 +95,10 @@ function MinimalGallery({ language }) {
               transition={{ duration: 0.45 }}
               className="absolute inset-0 flex items-center justify-center p-4"
             >
-              <GlobeInteractive speed={0.004} />
-            </motion.div>
-          )}
-
-          {slide === 1 && (
-            <motion.div
-              key="spiral"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45 }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <SpiralAnimation />
+              <GlobeInteractive
+                speed={0.0105}
+                onCycleComplete={() => setSlide(2)}
+              />
             </motion.div>
           )}
 
@@ -93,6 +113,14 @@ function MinimalGallery({ language }) {
             >
               <div className="absolute inset-0 bg-[#0A0C12] z-10 [mask-image:radial-gradient(transparent_22%,white_88%)] pointer-events-none" />
               <Boxes />
+              <div className="relative z-20 text-center px-6 pointer-events-none select-none">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#B8FF3C] mb-1.5">
+                  Interactive Grid
+                </p>
+                <p className="font-mono text-[11px] text-[#C7CCD8]">
+                  {language === 'es' ? '↑ pasá el cursor' : '↑ hover the grid'}
+                </p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
