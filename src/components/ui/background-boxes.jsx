@@ -8,15 +8,11 @@ export const BoxesCore = ({ className, ...rest }) => {
   const cols = new Array(20).fill(1);
   
   const colors = [
-    "rgb(125 211 252)",
-    "rgb(249 168 212)",
-    "rgb(134 239 172)",
-    "rgb(253 224 71)",
-    "rgb(252 165 165)",
-    "rgb(216 180 254)",
-    "rgb(147 197 253)",
-    "rgb(165 180 252)",
-    "rgb(196 181 253)",
+    "rgba(184, 255, 60, 0.72)",
+    "rgba(56, 189, 248, 0.68)",
+    "rgba(167, 139, 250, 0.68)",
+    "rgba(251, 191, 36, 0.65)",
+    "rgba(52, 211, 153, 0.68)",
   ];
 
   const handleMouseEnter = useCallback((e) => {
@@ -44,14 +40,14 @@ export const BoxesCore = ({ className, ...rest }) => {
       {rows.map((_, i) => (
         <div
           key={`row` + i}
-          className="w-16 h-8 border-l border-slate-700 relative"
+          className="w-16 h-8 border-l border-white/[0.08] relative"
         >
           {cols.map((_, j) => (
             <div
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
               key={`col` + j}
-              className="w-16 h-8 border-r border-t border-slate-700 relative cursor-pointer"
+              className="w-16 h-8 border-r border-t border-white/[0.08] relative cursor-pointer"
             >
               {j % 2 === 0 && i % 2 === 0 ? (
                 <svg
@@ -60,7 +56,7 @@ export const BoxesCore = ({ className, ...rest }) => {
                   viewBox="0 0 24 24"
                   strokeWidth="1.5"
                   stroke="currentColor"
-                  className="absolute h-6 w-10 -top-[14px] -left-[22px] text-slate-700 stroke-[1px] pointer-events-none"
+                  className="absolute h-6 w-10 -top-[14px] -left-[22px] text-white/[0.12] stroke-[1px] pointer-events-none"
                 >
                   <path
                     strokeLinecap="round"

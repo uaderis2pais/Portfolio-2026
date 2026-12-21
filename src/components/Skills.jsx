@@ -1,124 +1,246 @@
 import { motion } from 'framer-motion';
-import { Monitor, Cpu, Brain, Layers, Shield } from 'lucide-react';
+import { Code2, Server, Database, CloudCog, Orbit } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { skillsMatrix } from '../data/portfolioData';
+import { SpotlightCard } from './SpotlightCard';
 import { IconCloud } from './IconCloud';
 
-const slugs = [
-  "typescript",
-  "javascript",
-  "react",
-  "html5",
-  "css3",
-  "nodedotjs",
-  "express",
-  "nextdotjs",
-  "postgresql",
-  "vercel",
-  "docker",
-  "git",
-  "github",
-  "figma",
-  "tailwindcss",
-  "vite",
-  "render",
-  "python",
-  "wireshark",
+const CATEGORY_ICONS = {
+  frontend: Code2,
+  backend: Server,
+  data: Database,
+  devops: CloudCog,
+};
+
+const TECH_SLUGS = [
+  'typescript',
+  'javascript',
+  'react',
+  'expo',
+  'html5',
+  'css3',
+  'tailwindcss',
+  'vite',
+  'nodedotjs',
+  'express',
+  'python',
+  'postgresql',
+  'supabase',
+  'mysql',
+  'mongodb',
+  'redis',
+  'docker',
+  'vercel',
+  'git',
+  'github',
+  'figma',
+];
+
+const MARQUEE_ROW_1 = [
+  'React',
+  'TypeScript',
+  'React Native (Expo)',
+  'Node.js',
+  'Express',
+  'Python',
+  'Tailwind CSS',
+  'Vite',
+  'PWA / Web Push',
+];
+
+const MARQUEE_ROW_2 = [
+  'PostgreSQL',
+  'PostGIS',
+  'pgRouting',
+  'Supabase RLS',
+  'Docker',
+  'Vercel Serverless',
+  'Mercado Pago',
+  'Resend',
+  'Redis',
+  'MongoDB',
 ];
 
 export const Skills = () => {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-
-  const { language } = useLanguage();
-
-  const skillsEs = [
-    { name: "React & Frontend", level: 90, text: "Avanzado", icon: <Monitor className="w-5 h-5" /> },
-    { name: "Node.js & Backend", level: 75, text: "Avanzado / Intermedio", icon: <Cpu className="w-5 h-5" /> },
-    { name: "Python & Integración IA", level: 45, text: "Intermedio / Básico", icon: <Brain className="w-5 h-5" /> },
-    { name: "PostgreSQL & DB", level: 70, text: "Intermedio", icon: <Layers className="w-5 h-5" /> },
-    { name: "Ciberseguridad", level: 30, text: "Básico", icon: <Shield className="w-5 h-5" /> }
-  ];
-
-  const skillsEn = [
-    { name: "React & Frontend", level: 90, text: "Advanced", icon: <Monitor className="w-5 h-5" /> },
-    { name: "Node.js & Backend", level: 75, text: "Advanced / Intermediate", icon: <Cpu className="w-5 h-5" /> },
-    { name: "Python & AI Integration", level: 45, text: "Intermediate / Basic", icon: <Brain className="w-5 h-5" /> },
-    { name: "PostgreSQL & DB", level: 70, text: "Intermediate", icon: <Layers className="w-5 h-5" /> },
-    { name: "Cybersecurity", level: 30, text: "Basic", icon: <Shield className="w-5 h-5" /> }
-  ];
-
-  const skills = language === 'es' ? skillsEs : skillsEn;
+  const { language, t } = useLanguage();
+  const categories = skillsMatrix[language];
 
   return (
-    <section id="skills" className="py-24 bg-white/1">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-black mb-4 uppercase tracking-tighter">{language === 'es' ? 'Habilidades Técnicas' : 'Hard Skills'}</h2>
-          <div className="w-20 h-1 bg-cyan-500 mx-auto rounded-full" />
+    <section id="skills" className="relative py-24 md:py-32">
+      <div className="max-w-7xl mx-auto px-5 md:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16"
+        >
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#B8FF3C] mb-3">
+              {t('skills.eyebrow')}
+            </p>
+            <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-[-0.03em] text-[#F4F4F2]">
+              {t('skills.title')}{' '}
+              <span className="font-serif italic font-normal text-[#B8FF3C]">
+                {t('skills.titleItalic')}
+              </span>
+            </h2>
+          </div>
+          <p className="text-sm md:text-base text-[#8F95A5] max-w-md leading-relaxed">
+            {t('skills.subtitle')}
+          </p>
+        </motion.div>
+
+        {/* Main 12-Col Layout: 3D Tech Sphere + 2x2 Bento Matrix */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10 items-stretch">
+          {/* Left 5 Cols: Restyled 3D Rotating Tech Sphere */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.65 }}
+            className="lg:col-span-5"
+          >
+            <SpotlightCard
+              spotlightColor="rgba(184, 255, 60, 0.12)"
+              borderColor="rgba(184, 255, 60, 0.4)"
+              className="h-full p-6 flex flex-col justify-between min-h-[440px]"
+            >
+              {/* Top Telemetry Bar */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Orbit className="w-4 h-4 text-[#B8FF3C]" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#B8FF3C]">
+                    STACK SPHERE // 3D
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#8F95A5]">
+                  {TECH_SLUGS.length} {language === 'es' ? 'tecnologías' : 'tools'}
+                </span>
+              </div>
+
+              {/* 3D Interactive Sphere with Subtle Obsidian Orbital Rings */}
+              <div className="relative flex-1 flex items-center justify-center my-2">
+                {/* Ambient dual-tone core glow */}
+                <div className="pointer-events-none absolute w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(184,255,60,0.12)_0%,rgba(56,189,248,0.06)_48%,transparent_72%)] blur-xl" />
+
+                {/* Fine architectural orbital rings */}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+                  className="pointer-events-none absolute w-[285px] h-[285px] sm:w-[325px] sm:h-[325px] rounded-full border border-dashed border-white/[0.08]"
+                />
+                <motion.div
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 64, repeat: Infinity, ease: 'linear' }}
+                  className="pointer-events-none absolute w-[225px] h-[225px] sm:w-[255px] sm:h-[255px] rounded-full border border-[#B8FF3C]/[0.12]"
+                />
+
+                <div className="relative z-10 w-full max-w-[340px] flex items-center justify-center">
+                  <IconCloud iconSlugs={TECH_SLUGS} />
+                </div>
+              </div>
+
+              {/* Footer Hint */}
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.07] font-mono text-[10px] text-[#8F95A5]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#B8FF3C] animate-pulse" />
+                  {language === 'es' ? 'Mové el cursor para girar la esfera' : 'Move cursor to spin the sphere'}
+                </span>
+                <span className="text-[#F4F4F2]/60">INTERACTIVE</span>
+              </div>
+            </SpotlightCard>
+          </motion.div>
+
+          {/* Right 7 Cols: 2x2 Categorized Bento Domains */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {categories.map((cat, idx) => {
+              const Icon = CATEGORY_ICONS[cat.id] || Code2;
+              return (
+                <motion.div
+                  key={cat.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.55, delay: idx * 0.07 }}
+                >
+                  <SpotlightCard
+                    spotlightColor={`${cat.accent}1C`}
+                    borderColor={`${cat.accent}66`}
+                    className="p-5 sm:p-6 h-full flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-5">
+                        <div>
+                          <span
+                            className="font-mono text-[10px] uppercase tracking-[0.22em]"
+                            style={{ color: cat.accent }}
+                          >
+                            0{idx + 1} // DOMAIN
+                          </span>
+                          <h3 className="font-display font-bold text-xl text-[#F4F4F2] mt-1">
+                            {cat.title}
+                          </h3>
+                          <p className="text-xs text-[#8F95A5] mt-1">{cat.subtitle}</p>
+                        </div>
+                        <div
+                          className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border"
+                          style={{
+                            backgroundColor: `${cat.accent}14`,
+                            borderColor: `${cat.accent}35`,
+                            color: cat.accent,
+                          }}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {cat.items.map((tech, i) => (
+                          <motion.span
+                            key={tech}
+                            initial={{ opacity: 0, scale: 0.92 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.25, delay: idx * 0.04 + i * 0.02 }}
+                            whileHover={{ y: -2 }}
+                            className="px-2.5 py-1.5 rounded-xl bg-white/[0.035] border border-white/[0.08] font-mono text-[11px] text-[#E2E6F0] hover:border-white/25 hover:bg-white/[0.07] transition-all cursor-default"
+                          >
+                            {tech}
+                          </motion.span>
+                        ))}
+                      </div>
+                    </div>
+                  </SpotlightCard>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto items-center">
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={{
-              hidden: { opacity: 0 },
-              visible: {
-                opacity: 1,
-                transition: { staggerChildren: 0.15 }
-              }
-            }}
-            style={{ perspective: 1000 }}
-            className="flex flex-col gap-6"
-          >
-            {skills.map((skill, i) => (
-              <motion.div
-                key={i}
-                variants={{
-                  hidden: isMobile
-                    ? { opacity: 0, y: 30 }
-                    : { opacity: 0, scale: 0.8, rotateX: 20, rotateY: 10, filter: "blur(10px)" },
-                  visible: isMobile
-                    ? { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 12 } }
-                    : { opacity: 1, scale: 1, rotateX: 0, rotateY: 0, filter: "blur(0px)", transition: { type: "spring", stiffness: 100, damping: 12 } }
-                }}
-                whileHover={{ scale: 1.02, boxShadow: "0px 0px 20px rgba(6, 182, 212, 0.4)", borderColor: "rgba(6, 182, 212, 0.5)" }}
-                className="p-6 rounded-2xl bg-[#020617]/50 backdrop-blur-md border border-white/5 group transition-colors"
+        {/* Dual-Track Kinetic Stack Marquee */}
+        <div className="rounded-3xl bg-[#0B0D13]/90 border border-white/[0.07] py-5 overflow-hidden space-y-2.5 marquee-paused [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="animate-marquee-left gap-3">
+            {[...MARQUEE_ROW_1, ...MARQUEE_ROW_1].map((item, i) => (
+              <span
+                key={`r1-${i}`}
+                className="mx-1.5 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] font-mono text-xs text-[#9CA3B4] hover:text-[#B8FF3C] hover:border-[#B8FF3C]/40 transition-colors whitespace-nowrap"
               >
-                <div className="flex justify-between items-center mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
-                      {skill.icon}
-                    </div>
-                    <span className="font-bold">{skill.name}</span>
-                  </div>
-                  <span className="text-cyan-400 font-mono text-sm uppercase">{skill.text}</span>
-                </div>
-                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.level}%` }}
-                    transition={{ duration: 1.5, type: "spring", bounce: 0.2 }}
-                    className="h-full bg-cyan-500 relative shadow-[0_0_10px_rgba(6,182,212,0.8)]"
-                  >
-                    <div className="absolute right-0 top-0 bottom-0 w-2 bg-white animate-pulse" />
-                  </motion.div>
-                </div>
-              </motion.div>
+                {item}
+              </span>
             ))}
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, filter: "blur(20px)" }}
-            whileInView={{ opacity: 1, filter: "blur(0px)" }}
-            transition={{ duration: 1.5 }}
-            viewport={{ once: true }}
-            className="relative flex size-full items-center justify-center overflow-hidden min-h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(6,182,212,0.1),transparent_70%)] rounded-[3rem]"
-          >
-            <IconCloud iconSlugs={slugs} />
-          </motion.div>
-
+          </div>
+          <div className="animate-marquee-right gap-3">
+            {[...MARQUEE_ROW_2, ...MARQUEE_ROW_2].map((item, i) => (
+              <span
+                key={`r2-${i}`}
+                className="mx-1.5 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] font-mono text-xs text-[#9CA3B4] hover:text-[#38BDF8] hover:border-[#38BDF8]/40 transition-colors whitespace-nowrap"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,40 +1,104 @@
+import { useState, useCallback, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { KineticBackground } from './components/KineticBackground';
+import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
+import { CommandPalette } from './components/CommandPalette';
 import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { Skills } from './components/Skills';
+import { Experience } from './components/Experience';
 import { Projects } from './components/Projects';
-import { Footer } from './components/Footer';
-import { SoftSkills } from './components/SoftSkills';
-import { Certifications } from './components/Certifications';
-import { Cursor } from './components/Cursor';
-import { ParticleBackground } from './components/ParticleBackground';
+import { Skills } from './components/Skills';
+import { About } from './components/About';
+import { Contact } from './components/Contact';
+import { CredentialsPage } from './pages/CredentialsPage';
+
+function getPageFromPath() {
+  if (typeof window === 'undefined') return 'home';
+  const path = window.location.pathname.toLowerCase();
+  if (path.startsWith('/credenciales') || path.startsWith('/credentials')) {
+    return 'credentials';
+  }
+  return 'home';
+}
 
 function App() {
+  const [heroReady, setHeroReady] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(getPageFromPath);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPage(getPageFromPath());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = useCallback((page, sectionId = null) => {
+    const targetPath = page === 'credentials' ? '/credenciales' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setCurrentPage(page);
+
+    if (page === 'credentials') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (sectionId) {
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 90);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleCommandToggle = useCallback((mode) => {
+    if (mode === 'toggle') {
+      setCommandOpen((prev) => !prev);
+    } else {
+      setCommandOpen(false);
+    }
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 selection:text-cyan-400 overflow-x-hidden cursor-none">
-      <Cursor />
-      <Navbar />
+    <div className="relative min-h-screen bg-[#07080B] text-[#F4F4F2] font-sans overflow-x-clip">
+      <Preloader onDone={() => setHeroReady(true)} />
+      <KineticBackground />
+      <div className="noise-overlay" aria-hidden="true" />
 
-      <div className="relative z-10 bg-[#020617] mb-[100vh] rounded-b-[2rem] shadow-2xl shadow-cyan-900/20">
-        <ParticleBackground />
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={navigateTo}
+        onOpenCommand={() => setCommandOpen(true)}
+      />
+      <CommandPalette
+        open={commandOpen}
+        onClose={handleCommandToggle}
+        onNavigate={navigateTo}
+      />
 
-        {/* Dynamic Backgrounds */}
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-cyan-500/10 blur-[120px] rounded-full animate-pulse" />
-          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0)', backgroundSize: '40px 40px' }} />
-        </div>
-
-        <main className="relative z-10">
-          <Hero />
-          <About />
-          <Projects />
-          <Skills />
-          <SoftSkills />
-          <Certifications />
-        </main>
-      </div>
-
-      <Footer />
+      <AnimatePresence mode="wait">
+        {currentPage === 'credentials' ? (
+          <main key="credentials" className="relative z-10">
+            <CredentialsPage onBack={() => navigateTo('home')} />
+          </main>
+        ) : (
+          <div key="home" className="relative z-10">
+            <main>
+              <Hero ready={heroReady} />
+              <Experience />
+              <Projects />
+              <Skills />
+              <About onOpenCredentials={() => navigateTo('credentials')} />
+            </main>
+            <Contact />
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

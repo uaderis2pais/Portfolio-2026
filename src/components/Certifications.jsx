@@ -1,92 +1,170 @@
-import { motion } from 'framer-motion';
-import { Award, Download } from 'lucide-react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Award, Download, Eye, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { certificationsData } from '../data/portfolioData';
+import { SpotlightCard } from './SpotlightCard';
 
 export const Certifications = () => {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-
-  const { language } = useLanguage();
-
-  const certificationsEs = [
-    { title: "Cursor con Python: IA", issuer: "Santander Open Academy", year: "2025", file: "/1986_facubpais@gmail.com.pdf", imagePreview: "cursor con Python certificado.PNG" },
-    { title: "IA y Productividad", issuer: "Google / Santander", year: "2025", file: "/787_facubpais@gmail.com.pdf", imagePreview: "IA y productividad certificado.PNG" },
-    { title: "Introducción a la Ciberseguridad", issuer: "Cisco", year: "2025", file: "/I2CSUpdate20250920-30-pn0w7y.pdf", imagePreview: "Introduccion a ciberseguridad certificado.PNG" },
-    { title: "Junior Cybersecurity Analyst Career Path", issuer: "Cisco", year: "2025", file: "/JuniorCybersecurityAnalystUpdate20251125-30-hyju9v.pdf", imagePreview: "Junior ciberseguridad certificado.PNG" },
-    { title: "Desarrollo con IA: de 0 a Producción", issuer: "BIG school", year: "2026", file: "/Certificado-Facundo-Baustista-Pais-f75a7a2t.pdf", imagePreview: "IA desde 0 a prodquccion certificado.PNG" },
-    { title: "Ciberseguridad y Hacking Etico", issuer: "BigSchool", year: "2026", file: "/Certificado-Facundo-Baustista-Pais-orehsf8b.pdf", imagePreview: "hacking etico certificado.PNG" }
-  ];
-
-  const certificationsEn = [
-    { title: "Cursor with Python: AI", issuer: "Santander Open Academy", year: "2025", file: "/1986_facubpais@gmail.com.pdf", imagePreview: "cursor con Python certificado.PNG" },
-    { title: "AI and Productivity", issuer: "Google / Santander", year: "2025", file: "/787_facubpais@gmail.com.pdf", imagePreview: "IA y productividad certificado.PNG" },
-    { title: "Introduction to Cybersecurity", issuer: "Cisco", year: "2025", file: "/I2CSUpdate20250920-30-pn0w7y.pdf", imagePreview: "Introduccion a ciberseguridad certificado.PNG" },
-    { title: "Junior Cybersecurity Analyst Career Path", issuer: "Cisco", year: "2025", file: "/JuniorCybersecurityAnalystUpdate20251125-30-hyju9v.pdf", imagePreview: "Junior ciberseguridad certificado.PNG" },
-    { title: "AI Development: From 0 to Production", issuer: "BIG school", year: "2026", file: "/Certificado-Facundo-Baustista-Pais-f75a7a2t.pdf", imagePreview: "IA desde 0 a prodquccion certificado.PNG" },
-    { title: "Cybersecurity and Ethical Hacking", issuer: "BigSchool", year: "2026", file: "/Certificado-Facundo-Baustista-Pais-orehsf8b.pdf", imagePreview: "hacking etico certificado.PNG" }
-  ];
-
-  const certifications = language === 'es' ? certificationsEs : certificationsEn;
+  const { language, t } = useLanguage();
+  const certs = certificationsData[language];
+  const [previewCert, setPreviewCert] = useState(null);
 
   return (
-    <section id="certifications" className="py-24 relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[500px] bg-cyan-500/5 blur-[150px] rounded-full pointer-events-none" />
+    <section id="certifications" className="relative py-24 md:py-32">
+      <div className="max-w-7xl mx-auto px-5 md:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16"
+        >
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#B8FF3C] mb-3">
+              {t('certifications.eyebrow')}
+            </p>
+            <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-[-0.03em] text-[#F4F4F2]">
+              {t('certifications.title')}{' '}
+              <span className="font-serif italic font-normal text-[#B8FF3C]">
+                {t('certifications.titleItalic')}
+              </span>
+            </h2>
+          </div>
+          <p className="text-sm md:text-base text-[#8F95A5] max-w-md leading-relaxed">
+            {t('certifications.subtitle')}
+          </p>
+        </motion.div>
 
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="flex flex-col items-center gap-4 mb-16 text-center">
-          <Award className="text-cyan-400 w-12 h-12" />
-          <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">{language === 'es' ? 'Certificaciones' : 'Certificates'}</h2>
-          <p className="text-slate-400 text-sm max-w-xl">{language === 'es' ? 'Reconocimientos formales y credenciales en tecnologías de vanguardia.' : 'Formal recognitions and credentials in cutting-edge technologies.'}</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {certifications.map((cert, i) => (
+        {/* 3D Tilt Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {certs.map((cert, i) => (
             <motion.div
-              key={i}
-              initial={isMobile ? { opacity: 0, y: 30 } : { opacity: 0, scale: 0.9, y: 50 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="group relative rounded-3xl overflow-hidden bg-[#020617]/80 border border-white/5 backdrop-blur-xl hover:border-cyan-500/50 transition-colors shadow-2xl flex flex-col h-full"
+              key={cert.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.5, delay: i * 0.06 }}
             >
-              {/* Image Container */}
-              <div className="relative aspect-video overflow-hidden">
-                <img
-                  src={cert.imagePreview}
-                  alt={cert.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100 mix-blend-luminosity group-hover:mix-blend-normal"
-                />
-                {/* Cyber overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#020617] to-transparent pointer-events-none" />
-                <div className="absolute top-4 left-4 px-3 py-1 bg-[#020617]/80 backdrop-blur-md rounded-full border border-cyan-500/30 text-cyan-400 font-mono text-[10px] font-bold tracking-widest uppercase">
-                  {cert.year}
-                </div>
-              </div>
+              <SpotlightCard tilt className="h-full flex flex-col overflow-hidden">
+                {/* Preview Thumbnail */}
+                <div
+                  onClick={() => setPreviewCert(cert)}
+                  className="relative aspect-[16/10] overflow-hidden bg-[#0A0B10] cursor-pointer group/cert"
+                >
+                  <img
+                    src={cert.imagePreview}
+                    alt={cert.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover opacity-80 group-hover/cert:opacity-100 group-hover/cert:scale-105 transition-all duration-700"
+                  />
+                  {/* Diagonal sheen sweep */}
+                  <div className="shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E1016] via-transparent to-transparent" />
 
-              {/* Content */}
-              <div className="p-6 flex-1 flex flex-col justify-between relative z-10 -mt-6">
-                <div>
-                  <h3 className="font-bold text-xl text-white mb-2 leading-tight">{cert.title}</h3>
-                  <p className="text-[10px] text-purple-400 uppercase tracking-[0.2em] font-black">{cert.issuer}</p>
+                  <div className="absolute top-3 left-3 flex items-center gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-[10px] font-bold text-[#B8FF3C]">
+                      {cert.year}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 font-mono text-[10px] text-[#E2E6F0]">
+                      {cert.tag}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="mt-8 flex justify-end">
-                  <motion.a
-                    href={cert.file}
-                    download={cert.title}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-xl text-white font-bold text-[10px] uppercase tracking-[0.1em] hover:bg-cyan-500 hover:text-black transition-all shadow-[0_0_15px_rgba(6,182,212,0)] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]"
-                    title={language === 'es' ? 'Descargar Certificado' : 'Download Certificate'}
-                  >
-                    <span>{language === 'es' ? 'Descargar' : 'Download'}</span> <Download className="w-4 h-4" />
-                  </motion.a>
+                {/* Details */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div>
+                    <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#8F95A5] mb-1.5">
+                      <Award className="w-3.5 h-3.5 text-[#B8FF3C]" />
+                      <span>{cert.issuer}</span>
+                    </div>
+                    <h3 className="font-display font-bold text-lg text-[#F4F4F2] leading-snug">
+                      {cert.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-white/[0.07]">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCert(cert)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs font-semibold text-[#F4F4F2] hover:border-[#B8FF3C]/50 hover:text-[#B8FF3C] transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{t('certifications.preview')}</span>
+                    </button>
+                    <a
+                      href={cert.file}
+                      download={cert.title}
+                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#F4F4F2] text-[#07080B] text-xs font-bold hover:bg-[#B8FF3C] transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{t('certifications.download')}</span>
+                    </a>
+                  </div>
                 </div>
-              </div>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>
       </div>
+
+      {/* Certificate Lightbox */}
+      <AnimatePresence>
+        {previewCert && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPreviewCert(null)}
+            className="fixed inset-0 z-[95] bg-black/88 backdrop-blur-xl flex items-center justify-center p-4 md:p-8"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full rounded-3xl overflow-hidden bg-[#0E1016] border border-white/12 shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+                <div>
+                  <p className="font-display font-bold text-base text-[#F4F4F2]">
+                    {previewCert.title}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#8F95A5]">
+                    {previewCert.issuer} · {previewCert.year}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={previewCert.file}
+                    download={previewCert.title}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#B8FF3C] text-[#07080B] text-xs font-bold"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    PDF
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewCert(null)}
+                    className="p-2 rounded-full bg-white/[0.07] text-white hover:bg-white/15 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="p-4 bg-[#07080B]">
+                <img
+                  src={previewCert.imagePreview}
+                  alt={previewCert.title}
+                  className="w-full max-h-[75vh] object-contain rounded-xl"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

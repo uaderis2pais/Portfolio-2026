@@ -249,10 +249,10 @@ class AnimationController {
             const y = this.viewZoom * position.y / dotDepthFromCamera;
             const sw = 400 * sizeFactor / dotDepthFromCamera;
             
-            this.ctx.fillStyle = 'rgba(6, 182, 212, 0.8)'; // Make dots match cyan theme
+            this.ctx.fillStyle = 'rgba(184, 255, 60, 0.85)'; // Electric lime obsidian theme
             this.ctx.lineWidth = sw;
             this.ctx.beginPath();
-            this.ctx.arc(x, y, 0.5, 0, Math.PI * 2);
+            this.ctx.arc(x, y, Math.max(0.75, Math.min(2.2, sw * 0.45)), 0, Math.PI * 2);
             this.ctx.fill();
         }
     }
@@ -297,7 +297,7 @@ class AnimationController {
             const f = this.map(i, 0, this.trailLength, 1.1, 0.1);
             const sw = (1.3 * (1 - t1) + 3.0 * Math.sin(Math.PI * t1)) * f;
             
-            this.ctx.fillStyle = 'rgba(6, 182, 212, 1)'; // Cyan trail for theme mix
+            this.ctx.fillStyle = i % 3 === 0 ? 'rgba(56, 189, 248, 0.95)' : 'rgba(184, 255, 60, 1)'; // Lime & cobalt trail
             this.ctx.lineWidth = sw;
             
             const pathTime = t1 - 0.00015 * i;
@@ -340,18 +340,22 @@ export function SpiralAnimation() {
     useEffect(() => {
         const handleResize = () => {
             if (containerRef.current) {
-                setDimensions({
-                    // Add slight padding adjustments to keep the spiral centered nicely inside the hero card
-                    width: containerRef.current.clientWidth,
-                    height: containerRef.current.clientHeight
-                });
+                const w = containerRef.current.clientWidth;
+                const h = containerRef.current.clientHeight;
+                if (w > 0 && h > 0) {
+                    setDimensions({ width: w, height: h });
+                }
             }
         };
-        
-        // Wait minor delay for accurate measurements just in case FramerMotion hasn't snapped dimension yet
-        setTimeout(handleResize, 100);
+
+        handleResize();
+        const ro = new ResizeObserver(handleResize);
+        if (containerRef.current) ro.observe(containerRef.current);
         window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        return () => {
+            ro.disconnect();
+            window.removeEventListener('resize', handleResize);
+        };
     }, []);
     
     useEffect(() => {
@@ -384,7 +388,7 @@ export function SpiralAnimation() {
     
     return (
         <div ref={containerRef} className="relative w-full h-full flex justify-center items-center overflow-hidden">
-            <canvas ref={canvasRef} className="absolute blur-[0.5px] drop-shadow-[0_0_10px_rgba(6,182,212,0.8)] mix-blend-plus-lighter pointer-events-none" />
+            <canvas ref={canvasRef} className="absolute drop-shadow-[0_0_12px_rgba(184,255,60,0.75)] mix-blend-plus-lighter pointer-events-none" />
         </div>
     );
 }

@@ -1,325 +1,460 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { ChevronRight, Github, Linkedin, Terminal, Cpu, Code2 } from 'lucide-react';
+import { motion, AnimatePresence, useSpring, useMotionValue } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Github,
+  Linkedin,
+  MapPin,
+  Trophy,
+  GraduationCap,
+  Briefcase,
+  Globe2,
+  Sparkles,
+  Grid3X3,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { profileInfo } from '../data/portfolioData';
+import { SpotlightCard } from './SpotlightCard';
+import { GlobeInteractive } from './ui/cobe-globe';
 import { SpiralAnimation } from './ui/spiral-animation';
 import { Boxes } from './ui/background-boxes';
-import { GlobeInteractive } from './ui/cobe-globe';
-import { useLanguage } from '../context/LanguageContext';
 
-// Scramble text utility
-const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*()_+!';
-const randomChar = () => chars[Math.floor(Math.random() * chars.length)];
-
-const ScrambleText = ({ text }) => {
-  const [displayText, setDisplayText] = useState('');
-  const [isScrambling, setIsScrambling] = useState(true);
-
-  useEffect(() => {
-    let iterations = 0;
-    const interval = setInterval(() => {
-      setDisplayText(
-        text
-          .split('')
-          .map((char, index) => {
-            if (index < iterations) return char;
-            if (char === ' ') return ' ';
-            return randomChar();
-          })
-          .join('')
-      );
-
-      if (iterations >= text.length) {
-        clearInterval(interval);
-        setIsScrambling(false);
-      }
-
-      iterations += 1 / 3;
-    }, 30);
-
-    return () => clearInterval(interval);
-  }, [text]);
-
-  return <>{displayText}</>;
-};
-
-// Magnetic Button Wrapper
-const MagneticButton = ({ children, className, href, ...props }) => {
+const MagneticAction = ({ children, className = '', onClick, href, ...props }) => {
   const ref = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 320, damping: 20 });
+  const sy = useSpring(y, { stiffness: 320, damping: 20 });
 
-  const handleMouse = (e) => {
-    const { clientX, clientY } = e;
-    const { height, width, left, top } = ref.current.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * 0.4, y: middleY * 0.4 });
+  const onMove = (e) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    x.set((e.clientX - (rect.left + rect.width / 2)) * 0.25);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * 0.25);
   };
 
-  const reset = () => {
-    setPosition({ x: 0, y: 0 });
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
   };
 
-  const { x, y } = position;
+  const Component = href ? motion.a : motion.button;
+
   return (
-    <motion.a
-      href={href}
+    <Component
       ref={ref}
-      onMouseMove={handleMouse}
-      onMouseLeave={reset}
-      animate={{ x, y }}
-      transition={{ type: "spring", stiffness: 350, damping: 15, mass: 0.5 }}
-      className={`relative inline-flex items-center justify-center magnetic-target ${className}`}
+      href={href}
+      onClick={onClick}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={{ x: sx, y: sy }}
+      whileTap={{ scale: 0.96 }}
+      className={className}
       {...props}
     >
       {children}
-    </motion.a>
+    </Component>
   );
 };
 
-export const Hero = () => {
-  const { t } = useLanguage();
-  const [booting, setBooting] = useState(true);
-  const [bootProgress, setBootProgress] = useState(0);
-
-  // Parallax setup
-  const containerRef = useRef(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { damping: 20, stiffness: 200 };
-  const smoothX = useSpring(mouseX, springConfig);
-  const smoothY = useSpring(mouseY, springConfig);
-
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [15, -15]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-15, 15]);
-
-  const imgRotateX = useTransform(smoothY, [-0.5, 0.5], [-20, 20]);
-  const imgRotateY = useTransform(smoothX, [-0.5, 0.5], [20, -20]);
-
-  useEffect(() => {
-    // Fake booting sequence
-    let currentProgress = 0;
-    const interval = setInterval(() => {
-      currentProgress += Math.random() * 15;
-      if (currentProgress >= 100) {
-        currentProgress = 100;
-        clearInterval(interval);
-        setTimeout(() => setBooting(false), 800);
-      }
-      setBootProgress(currentProgress);
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    mouseX.set((e.clientX - centerX) / rect.width);
-    mouseY.set((e.clientY - centerY) / rect.height);
-  };
-
-  // Carousel Slide Logic
+function HeroAnimationGallery({ language }) {
   const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const slides = [
+    {
+      id: 'globe',
+      labelEs: 'Globo 3D',
+      labelEn: '3D Globe',
+      hintEs: 'Arrastrá para rotar el globo',
+      hintEn: 'Drag to rotate the globe',
+      icon: Globe2,
+    },
+    {
+      id: 'spiral',
+      labelEs: 'Espiral',
+      labelEn: 'Spiral',
+      hintEs: 'Partículas cinéticas · GSAP',
+      hintEn: 'Kinetic particles · GSAP',
+      icon: Sparkles,
+    },
+    {
+      id: 'boxes',
+      labelEs: 'Grilla',
+      labelEn: 'Grid',
+      hintEs: 'Pasá el mouse por la grilla isométrica',
+      hintEn: 'Hover the isometric grid',
+      icon: Grid3X3,
+    },
+  ];
+
   useEffect(() => {
-    if (booting) return;
-    // Durations: Spiral = 30000ms (15s x 2 loops), CPU = 4500ms, Code = 4500ms
-    const durations = [8000, 8000, 8000];
-    const timer = setTimeout(() => {
+    if (paused) return;
+    const timer = setInterval(() => {
       setSlide((prev) => (prev + 1) % 3);
-    }, durations[slide]);
+    }, 8500);
+    return () => clearInterval(timer);
+  }, [paused]);
 
-    return () => clearTimeout(timer);
-  }, [booting, slide]);
-
-  if (booting) {
-    return (
-      <div className="h-[100dvh] w-full flex flex-col items-center justify-center bg-[#020617] font-mono text-cyan-500 z-[100] fixed top-0 left-0 right-0 bottom-0 overflow-hidden px-4 box-border">
-        <Terminal className="w-16 h-16 animate-pulse mb-8 opacity-80" />
-        <div className="text-lg md:text-xl tracking-[0.2em] font-bold mb-4 animate-pulse uppercase text-center ml-[0.2em]">
-          {t('hero.booting')}
-        </div>
-        <div className="w-full max-w-[16rem] h-1 bg-cyan-900 overflow-hidden relative">
-          <motion.div
-            className="h-full bg-cyan-400"
-            style={{ width: `${bootProgress}%` }}
-          />
-        </div>
-        <div className="mt-4 text-[10px] md:text-xs tracking-widest text-cyan-500/50 uppercase text-center w-full ml-[0.1em]">
-          {bootProgress < 50 ? t('hero.establishing') : t('hero.bypassing')} [{Math.round(bootProgress)}%]
-        </div>
-      </div>
-    );
-  }
+  const current = slides[slide];
 
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center pt-20 overflow-hidden"
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => { mouseX.set(0); mouseY.set(0); }}
+    <SpotlightCard
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      className="p-4 sm:p-5 shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
     >
-      <motion.div
-        className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center"
-        style={{ perspective: 1000 }}
-      >
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, type: "spring", stiffness: 100 }}
-          style={{ rotateX, rotateY }}
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-bold tracking-widest mb-6 backdrop-blur-md uppercase">
-            {t('hero.subtitle')}
-          </div>
-          <h1 className="text-5xl md:text-7xl font-black leading-tight mb-6 tracking-tighter mix-blend-screen">
-            <span className="block opacity-90"><ScrambleText text="FACUNDO" /></span>
-            <span className="bg-clip-text text-transparent bg-linear-to-r from-cyan-400 via-white to-purple-500 animate-gradient-x block">
-              <ScrambleText text="BAUTISTA PAIS" />
-            </span>
-          </h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="text-lg text-slate-400 max-w-lg mb-8 leading-relaxed font-mono text-sm"
-          >
-            &gt; {t('hero.description')}
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.5 }}
-            className="flex flex-wrap gap-6 items-center"
-          >
-            <MagneticButton
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-              }}
-              className="px-8 py-4 bg-transparent border-2 border-cyan-500 text-cyan-400 font-bold rounded-xl hover:bg-cyan-500 hover:text-[#020617] transition-all gap-2 group z-20 uppercase flex items-center"
+      {/* Top Gallery Header + Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#B8FF3C] animate-pulse" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F4F4F2]">
+            {language === 'es' ? 'Galería Interactiva' : 'Interactive Gallery'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 p-0.5 rounded-full bg-white/[0.04] border border-white/[0.08]">
+          {slides.map((item, idx) => {
+            const Icon = item.icon;
+            const active = slide === idx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSlide(idx)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[10px] transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#B8FF3C] text-[#07080B] font-bold'
+                    : 'text-[#8F95A5] hover:text-white'
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                <span className="hidden sm:inline">
+                  {language === 'es' ? item.labelEs : item.labelEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Animation Viewport */}
+      <div className="relative my-3 aspect-square w-full rounded-2xl overflow-hidden bg-[#090B10] border border-white/[0.07]">
+        <AnimatePresence mode="wait">
+          {slide === 0 && (
+            <motion.div
+              key="globe"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.03 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 flex items-center justify-center p-3 bg-[radial-gradient(circle_at_50%_50%,rgba(184,255,60,0.08),transparent_70%)]"
             >
-              {t('hero.contactBtn')} <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </MagneticButton>
-            <div className="flex gap-4 items-center">
-              <MagneticButton href="https://github.com/uaderis2pais" target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 border border-white/10 rounded-full hover:bg-cyan-500/20 hover:text-cyan-400 transition-colors z-20">
-                <Github className="w-5 h-5" />
-              </MagneticButton>
-              <MagneticButton href="https://www.linkedin.com/in/facundo-bautista-pais-1a65a62ba/" target="_blank" rel="noopener noreferrer" className="p-3 bg-white/5 border border-white/10 rounded-full hover:purple-500/20 hover:text-purple-400 transition-colors z-20">
-                <Linkedin className="w-5 h-5" />
-              </MagneticButton>
-            </div>
-          </motion.div>
+              <div className="w-full max-w-[380px]">
+                <GlobeInteractive speed={0.0042} />
+              </div>
+            </motion.div>
+          )}
+
+          {slide === 1 && (
+            <motion.div
+              key="spiral"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.08 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_50%,rgba(184,255,60,0.07),#090B10_72%)]"
+            >
+              <SpiralAnimation />
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.8 }}
+                className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 text-center px-6"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-[#B8FF3C] mb-2">
+                  FACUNDO PAIS
+                </span>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-[0.22em] uppercase text-[#F4F4F2] drop-shadow-[0_0_24px_rgba(184,255,60,0.35)]">
+                  {language === 'es' ? 'Bienvenido' : 'Welcome'}
+                </h3>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {slide === 2 && (
+            <motion.div
+              key="boxes"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35 }}
+              className="absolute inset-0 flex flex-col items-center justify-center bg-[#090B10] overflow-hidden"
+            >
+              <div className="absolute inset-0 w-full h-full bg-[#090B10] z-10 [mask-image:radial-gradient(transparent_20%,white_85%)] pointer-events-none" />
+              <Boxes />
+              <div className="relative z-20 text-center px-6 pointer-events-none select-none">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#090B10]/80 border border-[#B8FF3C]/35 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B8FF3C] mb-3 backdrop-blur-md">
+                  Tailwind + Motion
+                </span>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#F4F4F2] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+                  {language === 'es' ? 'Interfaces Interactivas' : 'Interactive Interfaces'}
+                </h3>
+                <p className="font-mono text-xs text-[#9CA3B4] mt-2">
+                  {language === 'es' ? '↑ pasá el cursor por los bloques' : '↑ hover across the grid'}
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Bottom Controls & Hint */}
+      <div className="flex items-center justify-between pt-2 border-t border-white/[0.07]">
+        <span className="font-mono text-[10px] text-[#8F95A5] truncate pr-2">
+          {language === 'es' ? current.hintEs : current.hintEn}
+        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 mr-1">
+            {slides.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSlide(idx)}
+                aria-label={item.labelEn}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  slide === idx ? 'w-6 bg-[#B8FF3C]' : 'w-1.5 bg-white/20 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSlide((prev) => (prev - 1 + 3) % 3)}
+            aria-label="Previous animation"
+            className="p-1.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[#9CA3B4] hover:text-[#B8FF3C] hover:border-[#B8FF3C]/40 transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlide((prev) => (prev + 1) % 3)}
+            aria-label="Next animation"
+            className="p-1.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[#9CA3B4] hover:text-[#B8FF3C] hover:border-[#B8FF3C]/40 transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </SpotlightCard>
+  );
+}
+
+export const Hero = ({ ready = true }) => {
+  const { language, t } = useLanguage();
+  const [argTime, setArgTime] = useState('');
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const now = new Intl.DateTimeFormat('es-AR', {
+          timeZone: 'America/Argentina/Buenos_Aires',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setArgTime(`${now} ART`);
+      } catch {
+        setArgTime('UTC-3');
+      }
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  const lineReveal = {
+    hidden: { y: '115%', opacity: 0 },
+    visible: (delay = 0) => ({
+      y: '0%',
+      opacity: 1,
+      transition: { duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] },
+    }),
+  };
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <section id="home" className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-5 md:px-8">
+        {/* Top Meta Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={ready ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.05 }}
+          className="flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-14"
+        >
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#B8FF3C]/10 border border-[#B8FF3C]/25 text-xs font-medium text-[#B8FF3C]">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B8FF3C] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B8FF3C]" />
+            </span>
+            <span>{t('hero.status')}</span>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-mono text-[#8F95A5]">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#B8FF3C]" />
+              {t('hero.localTime')}
+            </span>
+            <span className="text-white/20">·</span>
+            <span className="tabular-nums text-[#F4F4F2]">{argTime}</span>
+          </div>
         </motion.div>
 
-        <div className="relative mt-12 md:mt-0" style={{ perspective: 1000 }}>
+        {/* Main Asymmetric Editorial Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Typography & CTA */}
+          <div className="lg:col-span-7 space-y-8">
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={ready ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="font-mono text-xs md:text-sm uppercase tracking-[0.26em] text-[#8F95A5]"
+            >
+              {t('hero.eyebrow')}
+            </motion.p>
+
+            <h1 className="font-display font-bold text-[2.85rem] sm:text-6xl md:text-7xl xl:text-[5.25rem] leading-[0.98] tracking-[-0.035em] text-[#F4F4F2]">
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  className="block"
+                  variants={lineReveal}
+                  initial="hidden"
+                  animate={ready ? 'visible' : 'hidden'}
+                  custom={0.14}
+                >
+                  {t('hero.headlineTop')}{' '}
+                  <span className="font-serif italic font-normal text-[#B8FF3C] tracking-normal">
+                    {t('hero.headlineItalic')}
+                  </span>
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-2">
+                <motion.span
+                  className="block text-[#F4F4F2]"
+                  variants={lineReveal}
+                  initial="hidden"
+                  animate={ready ? 'visible' : 'hidden'}
+                  custom={0.26}
+                >
+                  {t('hero.headlineBottom')}
+                </motion.span>
+              </span>
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={ready ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.7, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              className="text-base md:text-lg text-[#9CA3B4] max-w-2xl leading-relaxed"
+            >
+              {t('hero.description')}
+            </motion.p>
+
+            {/* Primary & Secondary CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={ready ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.7, delay: 0.45 }}
+              className="flex flex-wrap items-center gap-3.5 pt-2"
+            >
+              <MagneticAction
+                onClick={() => scrollTo('projects')}
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#B8FF3C] text-[#07080B] font-bold text-sm tracking-tight shadow-[0_0_40px_rgba(184,255,60,0.22)] hover:shadow-[0_0_55px_rgba(184,255,60,0.42)] transition-shadow cursor-pointer"
+              >
+                <span>{t('hero.ctaPrimary')}</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </MagneticAction>
+
+              <MagneticAction
+                onClick={() => scrollTo('contact')}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/[0.04] border border-white/[0.12] text-[#F4F4F2] font-semibold text-sm hover:border-[#B8FF3C]/50 hover:bg-white/[0.08] transition-all cursor-pointer"
+              >
+                <span>{t('hero.ctaSecondary')}</span>
+              </MagneticAction>
+
+              <div className="flex items-center gap-2 ml-1">
+                <MagneticAction
+                  href={profileInfo.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="p-3.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-[#9CA3B4] hover:text-[#F4F4F2] hover:border-white/25 transition-colors"
+                >
+                  <Github className="w-4 h-4" />
+                </MagneticAction>
+                <MagneticAction
+                  href={profileInfo.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="p-3.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-[#9CA3B4] hover:text-[#38BDF8] hover:border-[#38BDF8]/40 transition-colors"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </MagneticAction>
+              </div>
+            </motion.div>
+
+            {/* Quick Credential Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={ready ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.7, delay: 0.55 }}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4"
+            >
+              <div className="rounded-2xl bg-[#0E1016]/80 border border-white/[0.07] p-4">
+                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#8F95A5] mb-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-[#B8FF3C]" />
+                  {t('hero.currentRoleLabel')}
+                </div>
+                <p className="text-sm font-semibold text-[#F4F4F2]">{t('hero.currentRoleValue')}</p>
+              </div>
+
+              <div className="rounded-2xl bg-[#0E1016]/80 border border-[#FBBF24]/20 p-4">
+                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#FBBF24] mb-1.5">
+                  <Trophy className="w-3.5 h-3.5" />
+                  {t('hero.awardLabel')}
+                </div>
+                <p className="text-sm font-semibold text-[#F4F4F2]">{t('hero.awardValue')}</p>
+              </div>
+
+              <div className="rounded-2xl bg-[#0E1016]/80 border border-white/[0.07] p-4">
+                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#8F95A5] mb-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#38BDF8]" />
+                  {t('hero.degreeLabel')}
+                </div>
+                <p className="text-sm font-semibold text-[#F4F4F2]">{t('hero.degreeValue')}</p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Interactive 3-Slide Animation Gallery */}
           <motion.div
-            initial={{ scale: 0.8, opacity: 0, rotateY: 90 }}
-            animate={{ scale: 1, opacity: 1, rotateY: 0 }}
-            transition={{ duration: 1.5, type: "spring", damping: 15 }}
-            style={{
-              rotateX: imgRotateX,
-              rotateY: imgRotateY
-            }}
-            // Added max-w-[360px] or max-w-sm and mx-auto to shrink it gracefully
-            className="relative z-10 aspect-square rounded-[3rem] overflow-hidden border border-white/10 bg-linear-to-b from-cyan-500/10 to-purple-500/10 p-1 backdrop-blur-3xl shadow-[0_0_80px_rgba(6,182,212,0.2)] group mx-auto w-full max-w-[400px] md:max-w-[520px]"
+            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            animate={ready ? { opacity: 1, scale: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5"
           >
-            <div className="w-full h-full bg-slate-900 flex items-center justify-center rounded-[2.8rem] overflow-hidden relative">
-
-              {/* Animation Gallery Status Badge Overlay */}
-              <div className="absolute top-6 left-6 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-xl">
-                <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,1)]" />
-                <span className="text-[9px] md:text-[10px] text-cyan-50 font-bold tracking-[0.2em] uppercase">{t('hero.gallery')}</span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                {slide === 0 && (
-                  <motion.div
-                    key="spiral"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.2 }}
-                    transition={{ duration: 0.6 }}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <SpiralAnimation />
-                    <motion.div
-                      key="welcome-text"
-                      initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 1.1 }}
-                      transition={{ delay: 1, duration: 2, ease: "easeOut" }}
-                      className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none mix-blend-plus-lighter mt-6 md:mt-8"
-                    >
-                      <h3 className="text-white text-xl md:text-2xl tracking-[0.4em] uppercase font-bold animate-pulse drop-shadow-[0_0_15px_rgba(6,182,212,1)] ml-[0.4em]">
-                        {t('hero.welcome') || 'Bienvenido'}
-                      </h3>
-                    </motion.div>
-                  </motion.div>
-                )}
-                {slide === 1 && (
-                  <motion.div
-                    key="boxes"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 overflow-hidden"
-                  >
-                    <div className="absolute inset-0 w-full h-full bg-slate-900 z-10 [mask-image:radial-gradient(transparent,white)] pointer-events-none" />
-
-                    <Boxes />
-
-                    <h1 className="md:text-3xl text-xl text-white relative z-20 font-black tracking-tight text-center px-4 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">
-                      {t('hero.tailwindTitle')}
-                    </h1>
-                    <p className="text-center mt-2 text-cyan-300 relative z-20 text-xs md:text-sm px-4 font-mono tracking-widest">
-                      {t('hero.tailwindSub')}
-                    </p>
-                    <p className="text-center mt-4 text-white/30 relative z-20 text-[10px] tracking-widest uppercase font-mono animate-pulse">
-                      {t('hero.hoverGrid')}
-                    </p>
-                  </motion.div>
-                )}
-                {slide === 2 && (
-                  <motion.div
-                    key="globe"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 overflow-hidden"
-                  >
-                    <div className="w-[95%] max-w-[360px] shrink-0">
-                      <GlobeInteractive speed={0.005} />
-                    </div>
-                    <p className="text-white/20 text-[9px] font-mono tracking-[0.2em] uppercase mt-2 animate-pulse">
-                      {t('hero.dragGlobe')}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Nav Indicators */}
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3 z-30">
-                {[0, 1, 2].map((idx) => (
-                  <div
-                    key={idx}
-                    className={`h-1.5 rounded-full transition-all duration-700 ${slide === idx ? 'w-8 bg-cyan-400 shadow-[0_0_12px_rgba(6,182,212,1)]' : 'w-2 bg-white/20'}`}
-                  />
-                ))}
-              </div>
-              <div className="hidden md:block absolute inset-0 bg-gradient-to-tr from-cyan-500/20 to-transparent mix-blend-overlay pointer-events-none z-20" />
-            </div>
+            <HeroAnimationGallery language={language} />
           </motion.div>
-          <div className="absolute -top-10 -right-10 w-60 h-60 bg-purple-500/20 blur-[80px] rounded-full" />
-          <div className="absolute -bottom-10 -left-10 w-60 h-60 bg-cyan-500/20 blur-[80px] rounded-full" />
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };
