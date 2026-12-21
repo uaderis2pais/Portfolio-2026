@@ -11,18 +11,13 @@ export const GordoClubPreview = () => {
 
   return (
     <div className="w-full rounded-2xl bg-[#0D1017] border border-white/[0.1] overflow-hidden select-none">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-[#10131D]">
-        <div className="flex items-center gap-2">
-          <span
-            className="w-2 h-2 rounded-full transition-colors duration-300"
-            style={{ backgroundColor: isClub ? '#FFC72C' : '#D81F8C' }}
-          />
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F4F4F2]">
-            gordoclub-brown.vercel.app
-          </span>
-        </div>
-        <span className="font-mono text-[10px] text-[#8F95A5]">DUAL BRAND UI</span>
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.07] bg-[#10131D]">
+        <span className="font-mono text-[10px] text-[#9CA3B4]">
+          gordoclub-brown.vercel.app
+        </span>
+        <span className="font-mono text-[10px] text-[#7D8496]">
+          {language === 'es' ? 'Alterná entre marcas' : 'Switch brands'}
+        </span>
       </div>
 
       {/* Interactive Split-Brand Stage */}

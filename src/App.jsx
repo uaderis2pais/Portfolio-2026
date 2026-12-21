@@ -130,7 +130,6 @@ function App() {
       <Navbar
         activeView={activeView}
         onNavigate={navigateTo}
-        onOpenCommand={() => setCommandOpen(true)}
       />
       <CommandPalette
         open={commandOpen}

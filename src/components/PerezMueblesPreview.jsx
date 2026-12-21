@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Percent, CreditCard, ShieldCheck, Sofa, MapPin } from 'lucide-react';
+import { Percent, CreditCard, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const ITEMS = [
@@ -37,17 +37,12 @@ export const PerezMueblesPreview = () => {
 
   return (
     <div className="w-full rounded-2xl bg-[#181513] border border-[#D9B382]/25 overflow-hidden select-none">
-      {/* Top Browser / Store Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.08] bg-[#221E1B]">
-        <div className="flex items-center gap-2">
-          <Sofa className="w-3.5 h-3.5 text-[#D9B382]" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F5EFE6]">
-            perezmueblesycolchones.com.ar
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#B8FF3C]">
-          <ShieldCheck className="w-3 h-3" />
-          Neon DB · CSP
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.07] bg-[#201C19]">
+        <span className="font-mono text-[10px] text-[#D9B382]">
+          perezmueblesycolchones.com.ar
+        </span>
+        <span className="font-mono text-[10px] text-[#9E958B]">
+          {language === 'es' ? 'Precios en vivo' : 'Live pricing'}
         </span>
       </div>
 

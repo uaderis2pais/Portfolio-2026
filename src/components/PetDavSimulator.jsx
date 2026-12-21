@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, Terminal } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const COMMANDS = [
@@ -44,15 +44,11 @@ export const PetDavSimulator = () => {
 
   return (
     <div className="w-full rounded-2xl bg-[#080A0F] border border-white/[0.08] overflow-hidden select-none">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07] bg-white/[0.02]">
-        <div className="flex items-center gap-2">
-          <Mic className="w-3.5 h-3.5 text-[#B8FF3C]" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F4F4F2]">
-            PET DAV · Voice → FreeCAD Python
-          </span>
-        </div>
-        <span className="font-mono text-[10px] text-[#8F95A5]">UADER</span>
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06]">
+        <span className="font-mono text-[10px] text-[#9CA3B4]">
+          Voice → FreeCAD (Python)
+        </span>
+        <span className="font-mono text-[10px] text-[#7D8496]">PET DAV</span>
       </div>
 
       {/* Viewport */}

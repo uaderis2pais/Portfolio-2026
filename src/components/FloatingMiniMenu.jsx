@@ -7,16 +7,16 @@ const ITEMS = {
     { id: 'experience', label: 'Experiencia' },
     { id: 'projects', label: 'Proyectos' },
     { id: 'skills', label: 'Tecnologías' },
-    { id: 'about', label: 'Perfil' },
-    { id: 'credentials', label: 'Credenciales' },
+    { id: 'about', label: 'Sobre mí' },
+    { id: 'credentials', label: 'Certificados' },
     { id: 'contact', label: 'Contacto' },
   ],
   en: [
     { id: 'experience', label: 'Experience' },
     { id: 'projects', label: 'Projects' },
     { id: 'skills', label: 'Tech' },
-    { id: 'about', label: 'Profile' },
-    { id: 'credentials', label: 'Credentials' },
+    { id: 'about', label: 'About' },
+    { id: 'credentials', label: 'Certificates' },
     { id: 'contact', label: 'Contact' },
   ],
 };
@@ -27,24 +27,22 @@ export const FloatingMiniMenu = ({ activeSection, onSelectSection, onReturnToMen
 
   return (
     <>
-      {/* Desktop: Minimalist Vertical Shrunk Menu on the Left Edge */}
+      {/* Desktop: Bare Minimal Vertical Rail */}
       <motion.aside
-        initial={{ opacity: 0, x: -24 }}
+        initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden xl:flex fixed left-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-1 py-3 px-3 rounded-2xl bg-[#0B0D13]/80 backdrop-blur-xl border border-white/[0.07]"
+        exit={{ opacity: 0, x: -16 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="hidden xl:flex fixed left-7 top-1/2 -translate-y-1/2 z-40 flex-col gap-1"
       >
         <button
           type="button"
           onClick={onReturnToMenu}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 mb-2 rounded-lg text-[10px] font-mono uppercase tracking-[0.18em] text-[#8F95A5] hover:text-[#B8FF3C] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 py-1.5 mb-2 text-[11px] font-mono text-[#7D8496] hover:text-[#B8FF3C] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3 h-3" />
           <span>{t('nav.menu')}</span>
         </button>
-
-        <div className="h-px bg-white/[0.06] mb-1.5" />
 
         {items.map((item) => {
           const active = activeSection === item.id;
@@ -53,11 +51,11 @@ export const FloatingMiniMenu = ({ activeSection, onSelectSection, onReturnToMen
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-left transition-colors cursor-pointer ${
-                active ? 'text-[#B8FF3C] font-semibold' : 'text-[#6D7485] hover:text-[#F4F4F2]'
+              className={`relative flex items-center gap-2.5 py-1.5 text-xs text-left transition-colors cursor-pointer ${
+                active ? 'text-[#B8FF3C] font-medium' : 'text-[#626878] hover:text-[#F4F4F2]'
               }`}
             >
-              <span className="relative w-1.5 h-1.5 flex items-center justify-center">
+              <span className="w-1.5 h-1.5 flex items-center justify-center">
                 {active ? (
                   <motion.span
                     layoutId="miniVerticalDot"
@@ -74,25 +72,25 @@ export const FloatingMiniMenu = ({ activeSection, onSelectSection, onReturnToMen
         })}
       </motion.aside>
 
-      {/* Tablet / Mobile: Ultra-minimal Bottom Horizontal Word Pill */}
+      {/* Mobile / Tablet: Clean Compact Bottom Pill */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 20 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, y: 18 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         className="xl:hidden fixed bottom-4 inset-x-0 z-40 flex justify-center px-3 pointer-events-none"
       >
-        <div className="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#0B0D13]/92 backdrop-blur-2xl border border-white/[0.1] shadow-[0_12px_40px_rgba(0,0,0,0.75)] max-w-full overflow-x-auto no-scrollbar">
+        <div className="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#0B0D13]/92 backdrop-blur-2xl border border-white/[0.08] max-w-full overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={onReturnToMenu}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-mono text-[#F4F4F2] bg-white/[0.06] hover:text-[#B8FF3C] shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-mono text-[#F4F4F2] hover:text-[#B8FF3C] shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3 h-3" />
             <span>{t('nav.menu')}</span>
           </button>
 
-          <div className="w-px h-4 bg-white/10 mx-1 shrink-0" />
+          <div className="w-px h-3.5 bg-white/10 mx-0.5 shrink-0" />
 
           {items.map((item) => {
             const active = activeSection === item.id;

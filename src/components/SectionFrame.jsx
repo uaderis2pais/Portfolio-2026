@@ -21,18 +21,17 @@ export const SectionFrame = ({ sectionId, onBack, onSelectSection, children }) =
   return (
     <motion.div
       key={sectionId}
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-      className="relative min-h-screen pt-24 pb-24 xl:pl-44"
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="relative min-h-screen pt-24 pb-24 xl:pl-40"
     >
-      {/* Minimalist Top Bar */}
-      <div className="max-w-7xl mx-auto px-5 md:px-8 mb-2 flex items-center justify-between gap-3">
+      <div className="max-w-6xl mx-auto px-5 md:px-8 mb-4 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="group inline-flex items-center gap-2 text-xs font-mono text-[#8F95A5] hover:text-[#B8FF3C] transition-colors cursor-pointer"
+          className="group inline-flex items-center gap-1.5 text-xs font-mono text-[#7D8496] hover:text-[#B8FF3C] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
           <span>{t('nav.backToMenu')}</span>
@@ -41,7 +40,7 @@ export const SectionFrame = ({ sectionId, onBack, onSelectSection, children }) =
         <button
           type="button"
           onClick={() => onSelectSection(nextId)}
-          className="group inline-flex items-center gap-2 text-xs font-mono text-[#8F95A5] hover:text-[#F4F4F2] transition-colors cursor-pointer"
+          className="group inline-flex items-center gap-1.5 text-xs font-mono text-[#7D8496] hover:text-[#F4F4F2] transition-colors cursor-pointer"
         >
           <span>
             {t('nav.nextSection')}: <span className="text-[#B8FF3C]">{t(LABEL_KEYS[nextId])}</span>
