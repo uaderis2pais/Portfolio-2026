@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { certificationsData } from '../data/portfolioData';
 import { SpotlightCard } from '../components/SpotlightCard';
 
-export const CredentialsPage = ({ onBack }) => {
+export const CredentialsPage = ({ onBack, embedded = false }) => {
   const { language, t } = useLanguage();
   const certs = certificationsData[language];
   const [filter, setFilter] = useState('all');
@@ -25,20 +25,22 @@ export const CredentialsPage = ({ onBack }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="relative min-h-screen pt-28 md:pt-36 pb-24"
+      className={`relative ${embedded ? 'py-8 md:py-12' : 'min-h-screen pt-28 md:pt-36 pb-24'}`}
     >
       <div className="max-w-7xl mx-auto px-5 md:px-8">
-        {/* Back Breadcrumb */}
-        <div className="mb-10">
-          <button
-            type="button"
-            onClick={onBack}
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.09] text-xs font-mono text-[#C7CCD8] hover:text-[#B8FF3C] hover:border-[#B8FF3C]/45 transition-all cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
-            <span>{t('certifications.backHome')}</span>
-          </button>
-        </div>
+        {/* Back Breadcrumb (shown only when standalone) */}
+        {!embedded && (
+          <div className="mb-10">
+            <button
+              type="button"
+              onClick={onBack}
+              className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.09] text-xs font-mono text-[#C7CCD8] hover:text-[#B8FF3C] hover:border-[#B8FF3C]/45 transition-all cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+              <span>{t('certifications.backHome')}</span>
+            </button>
+          </div>
+        )}
 
         {/* Page Hero Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 pb-10 border-b border-white/[0.08]">

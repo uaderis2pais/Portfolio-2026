@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const translations = {
   es: {
     nav: {
+      menu: "Menú",
       experience: "Experiencia",
       projects: "Proyectos",
       skills: "Stack",
@@ -11,6 +12,10 @@ const translations = {
       contact: "Contacto",
       cv: "Descargar CV",
       cmdHint: "Buscar o saltar...",
+      backToMenu: "Volver al menú",
+      selectSection: "Elegí una sección para explorar",
+      nextSection: "Siguiente",
+      escHint: "ESC para menú",
     },
     hero: {
       status: "Disponible para nuevos desafíos · Full Stack",
@@ -120,6 +125,7 @@ const translations = {
   },
   en: {
     nav: {
+      menu: "Menu",
       experience: "Experience",
       projects: "Projects",
       skills: "Stack",
@@ -128,6 +134,10 @@ const translations = {
       contact: "Contact",
       cv: "Download CV",
       cmdHint: "Search or jump...",
+      backToMenu: "Back to menu",
+      selectSection: "Select a section to explore",
+      nextSection: "Next",
+      escHint: "ESC for menu",
     },
     hero: {
       status: "Open to new challenges · Full Stack",

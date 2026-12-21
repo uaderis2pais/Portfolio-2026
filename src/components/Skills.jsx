@@ -66,7 +66,7 @@ export const Skills = () => {
   const categories = skillsMatrix[language];
 
   return (
-    <section id="skills" className="relative py-24 md:py-32">
+    <section id="skills" className="relative py-8 md:py-12">
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         {/* Header */}
         <motion.div

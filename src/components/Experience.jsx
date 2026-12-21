@@ -84,7 +84,7 @@ export const Experience = () => {
   const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
   return (
-    <section id="experience" ref={sectionRef} className="relative py-24 md:py-32">
+    <section id="experience" ref={sectionRef} className="relative py-8 md:py-12">
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         {/* Section Header */}
         <motion.div

@@ -57,7 +57,7 @@ export const Contact = () => {
   };
 
   return (
-    <footer id="contact" className="relative pt-24 md:pt-32 pb-12 overflow-hidden">
+    <footer id="contact" className="relative pt-8 md:pt-12 pb-8 overflow-hidden">
       {/* Ambient bottom glow */}
       <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl h-72 bg-[#B8FF3C]/[0.07] blur-[140px] rounded-full" />
 

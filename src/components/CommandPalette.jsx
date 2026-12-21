@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
+  LayoutGrid,
   Briefcase,
   FolderGit2,
   Cpu,
@@ -41,11 +42,7 @@ export const CommandPalette = ({ open, onClose, onNavigate }) => {
 
   const jumpTo = (id) => {
     onClose();
-    if (id === 'certifications') {
-      onNavigate?.('credentials');
-      return;
-    }
-    onNavigate?.('home', id);
+    onNavigate?.(id);
   };
 
   const handleCopyEmail = async () => {
@@ -62,11 +59,12 @@ export const CommandPalette = ({ open, onClose, onNavigate }) => {
   };
 
   const navActions = [
+    { id: 'menu', label: t('nav.menu'), icon: LayoutGrid, action: () => jumpTo('menu') },
     { id: 'experience', label: t('nav.experience'), icon: Briefcase, action: () => jumpTo('experience') },
     { id: 'projects', label: t('nav.projects'), icon: FolderGit2, action: () => jumpTo('projects') },
     { id: 'skills', label: t('nav.skills'), icon: Cpu, action: () => jumpTo('skills') },
     { id: 'about', label: t('nav.about'), icon: User, action: () => jumpTo('about') },
-    { id: 'certifications', label: t('nav.certifications'), icon: Award, action: () => jumpTo('certifications') },
+    { id: 'credentials', label: t('nav.certifications'), icon: Award, action: () => jumpTo('credentials') },
     { id: 'contact', label: t('nav.contact'), icon: Mail, action: () => jumpTo('contact') },
   ];
 

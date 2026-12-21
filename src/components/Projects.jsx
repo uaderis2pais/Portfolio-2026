@@ -166,7 +166,7 @@ export const Projects = () => {
   const filtered = filter === 'all' ? projects : projects.filter((p) => p.filterKey === filter);
 
   return (
-    <section id="projects" className="relative py-24 md:py-32">
+    <section id="projects" className="relative py-8 md:py-12">
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         {/* Section Header & Filters */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 md:mb-16">
