@@ -18,7 +18,7 @@ const MENU_ITEMS = {
     { id: 'projects', num: '02', label: 'Proyectos', hint: 'Vía Libre · E-Commerce · IA' },
     { id: 'skills', num: '03', label: 'Tecnologías', hint: 'Esfera 3D · Stack completo' },
     { id: 'about', num: '04', label: 'Perfil', hint: 'Analista en Sistemas · UADER' },
-    { id: 'credentials', num: '05', label: 'Credenciales', hint: '6 certificaciones PDF' },
+    { id: 'credentials', num: '05', label: 'Credenciales', hint: 'Título Analista + 6 PDFs' },
     { id: 'contact', num: '06', label: 'Contacto', hint: 'facubpais@gmail.com' },
   ],
   en: [
@@ -26,7 +26,7 @@ const MENU_ITEMS = {
     { id: 'projects', num: '02', label: 'Projects', hint: 'Vía Libre · Commerce · AI' },
     { id: 'skills', num: '03', label: 'Technologies', hint: '3D Sphere · Full Stack' },
     { id: 'about', num: '04', label: 'Profile', hint: 'Systems Analyst · UADER' },
-    { id: 'credentials', num: '05', label: 'Credentials', hint: '6 verified PDFs' },
+    { id: 'credentials', num: '05', label: 'Credentials', hint: 'Official Degree + 6 PDFs' },
     { id: 'contact', num: '06', label: 'Contact', hint: 'facubpais@gmail.com' },
   ],
 };

@@ -437,6 +437,20 @@ export const skillsMatrix = {
 export const certificationsData = {
   es: [
     {
+      title: "Título Universitario: Analista de Sistemas",
+      issuer: "Universidad Autónoma de Entre Ríos (UADER — FCyT)",
+      year: "2026",
+      tag: "Título Oficial",
+      category: "degree",
+      featured: true,
+      badge: "Credencial Principal · Título Universitario Oficial",
+      subtitle: "Resolución Ministerial N.º 1610/15 ME · Certificación Digital DNGU",
+      description:
+        "Título universitario de pregrado otorgado por la Facultad de Ciencia y Tecnología (UADER) tras finalizar la carrera de Análisis de Sistemas el 7 de mayo de 2026, legalizado y firmado digitalmente por el Ministerio de Capital Humano / Secretaría de Educación.",
+      file: "/Diploma-Analista-de-Sistemas-UADER.pdf",
+      imagePreview: "/diploma-analista-preview.png",
+    },
+    {
       title: "Desarrollo con IA: de 0 a Producción",
       issuer: "BIG school",
       year: "2026",
@@ -492,6 +506,20 @@ export const certificationsData = {
     },
   ],
   en: [
+    {
+      title: "University Degree: Systems Analyst",
+      issuer: "Universidad Autónoma de Entre Ríos (UADER — FCyT)",
+      year: "2026",
+      tag: "Official Degree",
+      category: "degree",
+      featured: true,
+      badge: "Flagship Credential · Official University Degree",
+      subtitle: "Ministerial Resolution No. 1610/15 ME · Digitally Verified Diploma",
+      description:
+        "Official university degree awarded by the Faculty of Science and Technology (UADER) upon completing the Systems Analysis program on May 7, 2026, digitally signed and verified by Argentina's National University Management Directorate.",
+      file: "/Diploma-Analista-de-Sistemas-UADER.pdf",
+      imagePreview: "/diploma-analista-preview.png",
+    },
     {
       title: "AI Development: From 0 to Production",
       issuer: "BIG school",
