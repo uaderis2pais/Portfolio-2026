@@ -37,13 +37,12 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isUncertain, setIsUncertain] = useState(false);
   const scrollRef = useRef(null);
-  const waveVideoRef = useRef(null);
 
-  // Determine visual mascot mood:
+  // Mascot mood:
   // 1. loading -> thinking pose (hand on chin)
-  // 2. uncertain reply -> uncertain pose (scratching head) so user immediately sees it
-  // 3. hovering chat/avatar -> waving video animation
-  // 4. default -> idle 3D mascot
+  // 2. uncertain reply -> uncertain pose (scratching head)
+  // 3. hovering -> playful waving motion on default pose
+  // 4. idle -> subtle floating default pose
   const mascotMood = loading
     ? 'thinking'
     : isUncertain
@@ -57,18 +56,6 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, loading]);
-
-  // Play waving video smoothly from start whenever user hovers
-  useEffect(() => {
-    const vid = waveVideoRef.current;
-    if (!vid) return;
-    if (mascotMood === 'waving') {
-      vid.currentTime = 0;
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [mascotMood]);
 
   const sendMessage = async (rawText) => {
     const text = rawText.trim();
@@ -155,6 +142,13 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
 
   const hasChat = messages.length > 0;
 
+  const avatarSrc =
+    mascotMood === 'thinking'
+      ? '/facu-pensando.png'
+      : mascotMood === 'uncertain'
+        ? '/facu-dudando.png'
+        : '/facu-avatar-3d.png';
+
   return (
     <div
       data-tour="chat"
@@ -165,63 +159,42 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
       onMouseLeave={() => setIsHovered(false)}
       className="relative w-full max-w-[390px] mx-auto mt-6 rounded-2xl bg-[#0A0C12]/85 border border-white/[0.08] backdrop-blur-md transition-colors hover:border-white/[0.14]"
     >
-      {/* Minimal Header with Reactive 3D Mascot */}
+      {/* Minimal Header with Reactive 3D Transparent Mascot */}
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.06]">
         <div className="flex items-center gap-3 min-w-0">
-          {/* Mascot Medallion: Idle / Hover-Waving Video / Thinking / Uncertain */}
           <div className="relative -mt-5 -mb-1 w-14 h-14 shrink-0 select-none pointer-events-none">
-            {/* Waving Video (preloaded & crossfaded cleanly inside circular medallion on hover) */}
-            <div
-              className={`absolute inset-0 rounded-full overflow-hidden border border-[#B8FF3C]/55 shadow-[0_6px_18px_rgba(184,255,60,0.22)] transition-opacity duration-200 ${
-                mascotMood === 'waving' ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-              }`}
-            >
-              <video
-                ref={waveVideoRef}
-                src="/facu-saludando.mp4"
-                muted
-                loop
-                playsInline
-                preload="auto"
-                className="w-full h-full object-cover object-top scale-[1.18]"
-              />
-            </div>
-
-            {/* Static / Animated Transparent 3D Poses (Idle, Thinking, Uncertain) */}
             <AnimatePresence mode="wait">
-              {mascotMood !== 'waving' && (
-                <motion.div
-                  key={mascotMood}
-                  initial={{ opacity: 0, scale: 0.88 }}
-                  animate={
-                    mascotMood === 'thinking'
-                      ? { opacity: 1, scale: 1, y: [0, -2, 0], rotate: [-2.5, 2.5, -2.5] }
-                      : mascotMood === 'uncertain'
-                        ? { opacity: 1, scale: 1, rotate: [0, -4, 3, 0] }
+              <motion.div
+                key={mascotMood === 'waving' ? 'waving' : avatarSrc}
+                initial={{ opacity: 0, scale: 0.88 }}
+                animate={
+                  mascotMood === 'thinking'
+                    ? { opacity: 1, scale: 1, y: [0, -2, 0], rotate: [-3, 3, -3] }
+                    : mascotMood === 'uncertain'
+                      ? { opacity: 1, scale: 1, rotate: [0, -5, 4, 0] }
+                      : mascotMood === 'waving'
+                        ? { opacity: 1, scale: 1.07, y: [0, -3, 0], rotate: [0, 7, -5, 6, 0] }
                         : { opacity: 1, scale: 1, y: [0, -2, 0] }
-                  }
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{
-                    opacity: { duration: 0.18 },
-                    scale: { duration: 0.2 },
-                    y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
-                    rotate: { duration: mascotMood === 'thinking' ? 1.4 : 2.6, repeat: Infinity, ease: 'easeInOut' },
-                  }}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  <img
-                    src={
-                      mascotMood === 'thinking'
-                        ? '/facu-pensando.png'
-                        : mascotMood === 'uncertain'
-                          ? '/facu-dudando.png'
-                          : '/facu-avatar-3d.png'
-                    }
-                    alt="Mini Facu"
-                    className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
-                  />
-                </motion.div>
-              )}
+                }
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{
+                  opacity: { duration: 0.16 },
+                  scale: { duration: 0.2 },
+                  y: { duration: mascotMood === 'waving' ? 0.9 : 2.8, repeat: Infinity, ease: 'easeInOut' },
+                  rotate: {
+                    duration: mascotMood === 'waving' ? 0.9 : mascotMood === 'thinking' ? 1.5 : 2.4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  },
+                }}
+                className="w-full h-full flex items-center justify-center"
+              >
+                <img
+                  src={avatarSrc}
+                  alt="Mini Facu"
+                  className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
+                />
+              </motion.div>
             </AnimatePresence>
           </div>
 
