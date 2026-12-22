@@ -154,7 +154,7 @@ function MinimalGallery({ language }) {
   );
 }
 
-export const InteractiveMenuHub = ({ ready = true, onSelectSection }) => {
+export const InteractiveMenuHub = ({ ready = true, onSelectSection, onReplayTour }) => {
   const { language } = useLanguage();
   const [hoveredId, setHoveredId] = useState(null);
   const items = MENU_ITEMS[language];
@@ -183,6 +183,7 @@ export const InteractiveMenuHub = ({ ready = true, onSelectSection }) => {
 
           <nav
             aria-label="Main Menu"
+            data-tour="menu"
             onMouseLeave={() => setHoveredId(null)}
             className="flex flex-col"
           >
@@ -261,7 +262,7 @@ export const InteractiveMenuHub = ({ ready = true, onSelectSection }) => {
           className="lg:col-span-5 flex flex-col items-center justify-center"
         >
           <MinimalGallery language={language} />
-          <MenuChatbot onSelectSection={onSelectSection} />
+          <MenuChatbot onSelectSection={onSelectSection} onReplayTour={onReplayTour} />
         </motion.div>
       </div>
 

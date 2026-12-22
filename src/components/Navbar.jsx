@@ -63,7 +63,10 @@ export const Navbar = ({ activeView = 'menu', onNavigate, soundEnabled = true, o
         </div>
 
         {/* Right: Minimal Sound + ES/EN + CV */}
-        <div className="flex items-center gap-4 text-xs font-mono">
+        <div
+          data-tour="navbar-controls"
+          className="flex items-center gap-4 text-xs font-mono"
+        >
           <button
             type="button"
             data-sound="custom"

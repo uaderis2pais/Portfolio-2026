@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { KineticBackground } from './components/KineticBackground';
 import { MinimalCursor } from './components/MinimalCursor';
 import { Preloader } from './components/Preloader';
+import { OnboardingTour } from './components/OnboardingTour';
 import { Navbar } from './components/Navbar';
 import { CommandPalette } from './components/CommandPalette';
 import { InteractiveMenuHub } from './components/InteractiveMenuHub';
@@ -55,6 +56,30 @@ function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [activeView, setActiveView] = useState(getViewFromPath);
   const [soundEnabled, setSoundEnabled] = useState(() => soundEngine.isEnabled());
+  const [tourOpen, setTourOpen] = useState(false);
+
+  // Trigger quick product tour automatically once on first visit to the main menu
+  useEffect(() => {
+    if (!heroReady || activeView !== 'menu') return;
+    try {
+      const seen = localStorage.getItem('portfolio_tour_seen_v1');
+      if (!seen) {
+        const timer = setTimeout(() => setTourOpen(true), 450);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [heroReady, activeView]);
+
+  const handleFinishTour = useCallback(() => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem('portfolio_tour_seen_v1', '1');
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleToggleSound = useCallback(() => {
     const next = soundEngine.toggle();
@@ -128,7 +153,7 @@ function App() {
   // Keyboard shortcuts: 1-6 jump to section, Esc returns to interactive menu
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (commandOpen) return;
+      if (commandOpen || tourOpen) return;
       const tag = e.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
 
@@ -145,7 +170,7 @@ function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeView, commandOpen, navigateTo]);
+  }, [activeView, commandOpen, tourOpen, navigateTo]);
 
   const handleCommandToggle = useCallback((mode) => {
     if (mode === 'toggle') {
@@ -187,6 +212,7 @@ function App() {
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
       />
+      <OnboardingTour open={tourOpen} onFinish={handleFinishTour} />
       <CommandPalette
         open={commandOpen}
         onClose={handleCommandToggle}
@@ -200,6 +226,7 @@ function App() {
               key="menu"
               ready={heroReady}
               onSelectSection={navigateTo}
+              onReplayTour={() => setTourOpen(true)}
             />
           ) : (
             <SectionFrame

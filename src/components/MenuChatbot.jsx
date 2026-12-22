@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUp, RotateCcw, ArrowUpRight } from 'lucide-react';
+import { ArrowUp, RotateCcw, ArrowUpRight, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalFacundoReply } from '../lib/facundoBrain';
 import { soundEngine } from '../lib/soundEngine';
@@ -29,11 +29,12 @@ const SECTION_LABELS = {
   },
 };
 
-export const MenuChatbot = ({ onSelectSection }) => {
+export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
   const { language } = useLanguage();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [bounceKey, setBounceKey] = useState(0);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -80,7 +81,6 @@ export const MenuChatbot = ({ onSelectSection }) => {
     }
 
     if (!replyText) {
-      // Natural brief pause so local response feels conversational
       await new Promise((r) => setTimeout(r, 260));
       const local = getLocalFacundoReply(text, language);
       replyText = local.reply;
@@ -97,6 +97,7 @@ export const MenuChatbot = ({ onSelectSection }) => {
       },
     ]);
     setLoading(false);
+    setBounceKey((k) => k + 1);
     soundEngine.playHover(2);
   };
 
@@ -119,32 +120,63 @@ export const MenuChatbot = ({ onSelectSection }) => {
   const hasChat = messages.length > 0;
 
   return (
-    <div className="w-full max-w-[390px] mx-auto mt-5 rounded-2xl bg-[#0A0C12]/80 border border-white/[0.07] overflow-hidden backdrop-blur-md">
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/[0.06]">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-5 h-5 rounded-full overflow-hidden border border-[#B8FF3C]/50 shrink-0">
+    <div
+      data-tour="chat"
+      className="relative w-full max-w-[390px] mx-auto mt-6 rounded-2xl bg-[#0A0C12]/85 border border-white/[0.08] backdrop-blur-md"
+    >
+      {/* Minimal Header with Animated 3D Mascot */}
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.06]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <motion.div
+            key={bounceKey}
+            animate={
+              loading
+                ? { y: [0, -3, 0], rotate: [-4, 4, -4] }
+                : { y: [0, -2, 0], rotate: [0, 2, 0] }
+            }
+            transition={{
+              duration: loading ? 0.65 : 3.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="relative -mt-4 -mb-1 w-11 h-11 shrink-0 select-none pointer-events-none"
+          >
             <img
-              src="/fotoPerfil1.jpeg"
-              alt="Facu"
-              className="w-full h-full object-cover object-[50%_38%] scale-[1.15]"
+              src="/facu-avatar-3d.png"
+              alt="Mini Facu"
+              className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(184,255,60,0.22)]"
             />
+          </motion.div>
+
+          <div className="min-w-0">
+            <span className="text-xs text-[#F4F4F2] font-medium block truncate">
+              {language === 'es' ? 'Preguntame lo que quieras' : 'Ask me anything'}
+            </span>
           </div>
-          <span className="text-xs text-[#E2E6F0] font-medium truncate">
-            {language === 'es' ? 'Preguntame lo que quieras' : 'Ask me anything'}
-          </span>
         </div>
 
-        {hasChat && (
-          <button
-            type="button"
-            onClick={() => setMessages([])}
-            title={language === 'es' ? 'Limpiar chat' : 'Clear chat'}
-            className="text-[#6B7280] hover:text-[#F4F4F2] transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {onReplayTour && (
+            <button
+              type="button"
+              onClick={onReplayTour}
+              title={language === 'es' ? 'Ver recorrido rápido' : 'Replay quick tour'}
+              className="text-[#6B7280] hover:text-[#B8FF3C] transition-colors cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {hasChat && (
+            <button
+              type="button"
+              onClick={() => setMessages([])}
+              title={language === 'es' ? 'Limpiar chat' : 'Clear chat'}
+              className="text-[#6B7280] hover:text-[#F4F4F2] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Expandable Conversation Area */}
