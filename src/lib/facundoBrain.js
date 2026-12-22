@@ -191,6 +191,15 @@ const INTENTS = [
       'I watch plenty of anime across genres. Attack on Titan is my favorite—a bit default, I know, but it completely blew my mind.',
   },
   {
+    id: 'girlfriend',
+    keywords: ['novia', 'pareja', 'soltero', 'enamorado', 'amor', 'casado', 'saliendo', 'girlfriend', 'partner', 'single', 'dating', 'relationship', 'love'],
+    weight: 4,
+    replyEs:
+      '¡Sí, re! Tengo una novia hermosa, brillantísima, súper inteligente y una crack total en todo lo que hace. Es la más segundera, compañera, dulce, divertida, auténtica, luminosa y talentosa — literalmente la mejor persona para compartir cada plan y cada día.',
+    replyEn:
+      'Yes, happily! I have an amazing girlfriend—gorgeous, brilliant, super smart, an absolute rockstar at everything she does, endlessly supportive, kind, funny, genuine, radiant, and the best partner anyone could ask for.',
+  },
+  {
     id: 'pet',
     keywords: ['mascota', 'perro', 'gato', 'animal', 'pet', 'dog', 'cat'],
     weight: 3,
