@@ -141,6 +141,90 @@ const INTENTS = [
       "I'm Facundo Bautista Pais from Concepción del Uruguay, Entre Ríos, Argentina. I'm a Systems Analyst and Full Stack developer who enjoys owning products end to end—from database design to clean interfaces.",
   },
   {
+    id: 'age',
+    keywords: ['edad', 'cuantos anos', 'cumple', 'cumpleanos', 'naciste', 'fecha de nacimiento', 'how old', 'age', 'birthday'],
+    weight: 3,
+    replyEs: 'Tengo 21 años, nací el 18 de febrero de 2005.',
+    replyEn: "I'm 21 years old—born February 18, 2005.",
+  },
+  {
+    id: 'music',
+    keywords: ['musica', 'cancion', 'artista', 'banda', 'escuchas', 'cumbia', 'reggaeton', 'spotify', 'music', 'song', 'artist'],
+    weight: 3,
+    replyEs:
+      'Mi gusto musical es un quilombo hermoso: no tengo un artista favorito, me copa lo alegre y movido, y voy sin escalas de cumbia villera y reggaetón a música clásica o temas de los 70 y 80.',
+    replyEn:
+      "My music taste is all over the place—no single favorite artist. I love upbeat, danceable tracks and jump straight from Argentine cumbia and reggaeton to classical and 70s/80s hits.",
+  },
+  {
+    id: 'color',
+    keywords: ['color', 'favorito', 'verde', 'favorite color'],
+    weight: 3,
+    replyEs: 'Actualmente mi color favorito es el verde — por algo metí verde lima en todo este portfolio.',
+    replyEn: "Green is my favorite color right now—that's why this whole portfolio leans into lime green.",
+  },
+  {
+    id: 'food',
+    keywords: ['comida', 'comer', 'ravioles', 'mate', 'cafe', 'tomar', 'bebida', 'salsa', 'food', 'eat', 'coffee', 'drink'],
+    weight: 3,
+    replyEs:
+      'Comida favorita: ravioles de verdura con salsa príncipe (si no la conocés, buscala ya). Para tomar, mate amargo siempre, aunque el café con leche me gana.',
+    replyEn:
+      'Favorite food: vegetable ravioli with salsa príncipe (look it up if you haven’t heard of it!). I drink bitter mate, though café con leche wins.',
+  },
+  {
+    id: 'games',
+    keywords: ['juego', 'juegos', 'videojuego', 'videojuegos', 'lol', 'league', 'viciar', 'gamer', 'game', 'games', 'gaming'],
+    weight: 3,
+    replyEs:
+      'Me encantan los videojuegos: juego al LoL y tengo fama oficial entre mis amigos de jugar bastantes juegos malos que a mí igual me re divierten.',
+    replyEn:
+      "I love gaming—I play League of Legends and I'm well-known among friends for genuinely enjoying 'bad' games.",
+  },
+  {
+    id: 'anime',
+    keywords: ['anime', 'series', 'peli', 'pelicula', 'attack on titan', 'shingeki', 'manga', 'movies'],
+    weight: 3,
+    replyEs:
+      'Miro bastante anime de distintos géneros. Mi favorito es Attack on Titan — medio default, ya sé, pero es el que me rompió la cabeza.',
+    replyEn:
+      'I watch plenty of anime across genres. Attack on Titan is my favorite—a bit default, I know, but it completely blew my mind.',
+  },
+  {
+    id: 'pet',
+    keywords: ['mascota', 'perro', 'gato', 'animal', 'pet', 'dog', 'cat'],
+    weight: 3,
+    replyEs: 'Sí, tengo una mascota, pero el nombre queda reservado por cuestiones de privacidad (protección de identidad animal).',
+    replyEn: 'Yes, I have a pet—but its name is strictly classified for privacy reasons.',
+  },
+  {
+    id: 'hobbies',
+    keywords: ['hobby', 'hobbies', 'tiempo libre', 'gym', 'gimnasio', 'futbol', 'bici', 'bicicleta', 'piano', 'amigos', 'deporte', 'free time', 'sport'],
+    weight: 3,
+    replyEs:
+      'Fuera de la compu me junto con amigos, voy al gym, salgo a andar en bici o caminar, y estoy aprendiendo a tocar el piano. También jugué mucho tiempo al fútbol.',
+    replyEn:
+      'Away from the screen I hang out with friends, hit the gym, ride my bike, go for walks, and I am learning to play the piano. I also played football for years.',
+  },
+  {
+    id: 'dev_pref',
+    keywords: ['frontend o backend', 'front o back', 'preferis', 'especializar', 'multifacetico'],
+    weight: 3,
+    replyEs:
+      'Arranqué queriendo dedicarme al frontend y sigue siendo lo que más me gusta, aunque me adapté al backend y al full stack con el empuje de la IA. Hoy soy bastante multifacético y busco enfocarme fuerte en un área para volverme muy bueno ahí.',
+    replyEn:
+      'I started out wanting to do frontend (still my favorite), and adapted to backend and full stack largely thanks to AI. Right now I am pretty multifaceted and looking to specialize deeply in one craft.',
+  },
+  {
+    id: 'random',
+    keywords: ['random', 'azar', 'curioso', 'dato', 'boludez', 'chiste', 'humor', 'fun fact'],
+    weight: 3,
+    replyEs:
+      'Dato random: estoy aprendiendo a tocar el piano, me encantan los ravioles de verdura con salsa príncipe, juego al LoL (y a varios juegos malos) y a veces tiro palabras medio inexistentes solo porque me parece gracioso. Ah, y mi mascota tiene identidad secreta.',
+    replyEn:
+      "Fun fact: I'm learning piano, my favorite dish is veggie ravioli with salsa príncipe, I play LoL (plus plenty of 'bad' games), and I have a pet whose name is top secret for privacy reasons.",
+  },
+  {
     id: 'contact',
     keywords: [
       'contacto', 'contactar', 'contactarte', 'email', 'mail', 'correo', 'whatsapp',

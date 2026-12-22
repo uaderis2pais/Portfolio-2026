@@ -7,6 +7,7 @@ class SoundEngine {
     this.master = null;
     this.enabled = true;
     this.lastHoverAt = 0;
+    this.lastKeyAt = 0;
 
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('portfolio_sound');
@@ -60,6 +61,60 @@ class SoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  // Crisp tactile mechanical keystroke sound for chat typing
+  playKey(kind = 'char') {
+    const nowMs = performance.now();
+    if (nowMs - this.lastKeyAt < 18) return;
+    this.lastKeyAt = nowMs;
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.master) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.93 + Math.random() * 0.14;
+
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    if (kind === 'backspace') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210 * jitter, now);
+      osc.frequency.exponentialRampToValueAtTime(105, now + 0.028);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    } else if (kind === 'space') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(260 * jitter, now);
+      osc.frequency.exponentialRampToValueAtTime(135, now + 0.034);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1100, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.26, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520 * jitter, now);
+      osc.frequency.exponentialRampToValueAtTime(240 * jitter, now + 0.022);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1500 * jitter, now);
+      filter.Q.setValueAtTime(1.1, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+    }
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+
+    osc.start(now);
+    osc.stop(now + 0.042);
   }
 
   // Crisp tactile tick on hover (throttled for smooth dial sweep)

@@ -6,8 +6,8 @@ import { getLocalFacundoReply } from '../lib/facundoBrain';
 import { soundEngine } from '../lib/soundEngine';
 
 const QUICK_PROMPTS = {
-  es: ['¿En qué laburás?', '¿Qué stack usás?', 'Contame de Vía Libre'],
-  en: ['Current role?', 'Your stack?', 'Tell me about Vía Libre'],
+  es: ['¿En qué laburás?', '¿Qué stack usás?', 'Tirame un dato random'],
+  en: ['Current role?', 'Your stack?', 'Random fun fact'],
 };
 
 const SECTION_LABELS = {
@@ -98,6 +98,17 @@ export const MenuChatbot = ({ onSelectSection }) => {
     ]);
     setLoading(false);
     soundEngine.playHover(2);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      soundEngine.playKey('backspace');
+    } else if (e.key === ' ') {
+      soundEngine.playKey('space');
+    } else if (e.key.length === 1) {
+      soundEngine.playKey('char');
+    }
   };
 
   const handleSubmit = (e) => {
@@ -222,6 +233,7 @@ export const MenuChatbot = ({ onSelectSection }) => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder={
             language === 'es'
               ? 'Escribime como si fuera yo...'
