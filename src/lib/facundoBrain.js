@@ -192,12 +192,12 @@ const INTENTS = [
   },
   {
     id: 'girlfriend',
-    keywords: ['novia', 'pareja', 'soltero', 'enamorado', 'amor', 'casado', 'saliendo', 'girlfriend', 'partner', 'single', 'dating', 'relationship', 'love'],
+    keywords: ['novia', 'pareja', 'soltero', 'enamorado', 'amor', 'casado', 'saliendo', 'quien es lu', ' lu', 'lu?', 'girlfriend', 'partner', 'single', 'dating', 'relationship', 'love'],
     weight: 4,
     replyEs:
-      '¡Sí, re! Tengo una novia hermosa, brillantísima, súper inteligente y una crack total en todo lo que hace. Es la más segundera, compañera, dulce, divertida, auténtica, luminosa y talentosa — literalmente la mejor persona para compartir cada plan y cada día.',
+      '¡Sí, re! Mi novia se llama Lu y es literalmente lo más: hermosa, brillantísima, súper inteligente y una crack total en todo lo que hace. Es la más segundera, compañera, dulce, divertida, auténtica, luminosa y talentosa — la mejor persona para compartir cada plan y cada día.',
     replyEn:
-      'Yes, happily! I have an amazing girlfriend—gorgeous, brilliant, super smart, an absolute rockstar at everything she does, endlessly supportive, kind, funny, genuine, radiant, and the best partner anyone could ask for.',
+      'Yes, happily! My girlfriend is Lu and she is amazing—gorgeous, brilliant, super smart, an absolute rockstar at everything she does, endlessly supportive, kind, funny, genuine, radiant, and the best partner anyone could ask for.',
   },
   {
     id: 'pet',
