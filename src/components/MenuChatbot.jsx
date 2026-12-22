@@ -34,14 +34,41 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [bounceKey, setBounceKey] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isUncertain, setIsUncertain] = useState(false);
   const scrollRef = useRef(null);
+  const waveVideoRef = useRef(null);
+
+  // Determine visual mascot mood:
+  // 1. loading -> thinking pose (hand on chin)
+  // 2. uncertain reply -> uncertain pose (scratching head) so user immediately sees it
+  // 3. hovering chat/avatar -> waving video animation
+  // 4. default -> idle 3D mascot
+  const mascotMood = loading
+    ? 'thinking'
+    : isUncertain
+      ? 'uncertain'
+      : isHovered
+        ? 'waving'
+        : 'idle';
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, loading]);
+
+  // Play waving video smoothly from start whenever user hovers
+  useEffect(() => {
+    const vid = waveVideoRef.current;
+    if (!vid) return;
+    if (mascotMood === 'waving') {
+      vid.currentTime = 0;
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }, [mascotMood]);
 
   const sendMessage = async (rawText) => {
     const text = rawText.trim();
@@ -51,11 +78,13 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     setInput('');
+    setIsUncertain(false);
     setLoading(true);
     soundEngine.playToggle(true);
 
     let replyText = null;
     let actionSection = null;
+    let uncertain = false;
 
     try {
       const res = await fetch('/api/chat', {
@@ -74,6 +103,7 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
         const data = await res.json();
         if (data?.reply && !data.fallback) {
           replyText = data.reply;
+          uncertain = Boolean(data.uncertain);
         }
       }
     } catch {
@@ -81,10 +111,11 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
     }
 
     if (!replyText) {
-      await new Promise((r) => setTimeout(r, 260));
+      await new Promise((r) => setTimeout(r, 420));
       const local = getLocalFacundoReply(text, language);
       replyText = local.reply;
       actionSection = local.actionSection;
+      uncertain = Boolean(local.uncertain);
     }
 
     setMessages((prev) => [
@@ -96,9 +127,9 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
         actionSection,
       },
     ]);
+    setIsUncertain(uncertain);
     setLoading(false);
-    setBounceKey((k) => k + 1);
-    soundEngine.playHover(2);
+    soundEngine.playHover(uncertain ? -1 : 2);
   };
 
   const handleKeyDown = (e) => {
@@ -117,40 +148,96 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
     sendMessage(input);
   };
 
+  const handleReset = () => {
+    setMessages([]);
+    setIsUncertain(false);
+  };
+
   const hasChat = messages.length > 0;
 
   return (
     <div
       data-tour="chat"
-      className="relative w-full max-w-[390px] mx-auto mt-6 rounded-2xl bg-[#0A0C12]/85 border border-white/[0.08] backdrop-blur-md"
+      onMouseEnter={() => {
+        setIsHovered(true);
+        if (isUncertain) setIsUncertain(false);
+      }}
+      onMouseLeave={() => setIsHovered(false)}
+      className="relative w-full max-w-[390px] mx-auto mt-6 rounded-2xl bg-[#0A0C12]/85 border border-white/[0.08] backdrop-blur-md transition-colors hover:border-white/[0.14]"
     >
-      {/* Minimal Header with Animated 3D Mascot */}
+      {/* Minimal Header with Reactive 3D Mascot */}
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.06]">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <motion.div
-            key={bounceKey}
-            animate={
-              loading
-                ? { y: [0, -3, 0], rotate: [-4, 4, -4] }
-                : { y: [0, -2, 0], rotate: [0, 2, 0] }
-            }
-            transition={{
-              duration: loading ? 0.65 : 3.2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-            className="relative -mt-4 -mb-1 w-11 h-11 shrink-0 select-none pointer-events-none"
-          >
-            <img
-              src="/facu-avatar-3d.png"
-              alt="Mini Facu"
-              className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(184,255,60,0.22)]"
-            />
-          </motion.div>
+        <div className="flex items-center gap-3 min-w-0">
+          {/* Mascot Medallion: Idle / Hover-Waving Video / Thinking / Uncertain */}
+          <div className="relative -mt-5 -mb-1 w-14 h-14 shrink-0 select-none pointer-events-none">
+            {/* Waving Video (preloaded & crossfaded cleanly inside circular medallion on hover) */}
+            <div
+              className={`absolute inset-0 rounded-full overflow-hidden border border-[#B8FF3C]/55 shadow-[0_6px_18px_rgba(184,255,60,0.22)] transition-opacity duration-200 ${
+                mascotMood === 'waving' ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+              }`}
+            >
+              <video
+                ref={waveVideoRef}
+                src="/facu-saludando.mp4"
+                muted
+                loop
+                playsInline
+                preload="auto"
+                className="w-full h-full object-cover object-top scale-[1.18]"
+              />
+            </div>
+
+            {/* Static / Animated Transparent 3D Poses (Idle, Thinking, Uncertain) */}
+            <AnimatePresence mode="wait">
+              {mascotMood !== 'waving' && (
+                <motion.div
+                  key={mascotMood}
+                  initial={{ opacity: 0, scale: 0.88 }}
+                  animate={
+                    mascotMood === 'thinking'
+                      ? { opacity: 1, scale: 1, y: [0, -2, 0], rotate: [-2.5, 2.5, -2.5] }
+                      : mascotMood === 'uncertain'
+                        ? { opacity: 1, scale: 1, rotate: [0, -4, 3, 0] }
+                        : { opacity: 1, scale: 1, y: [0, -2, 0] }
+                  }
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{
+                    opacity: { duration: 0.18 },
+                    scale: { duration: 0.2 },
+                    y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+                    rotate: { duration: mascotMood === 'thinking' ? 1.4 : 2.6, repeat: Infinity, ease: 'easeInOut' },
+                  }}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  <img
+                    src={
+                      mascotMood === 'thinking'
+                        ? '/facu-pensando.png'
+                        : mascotMood === 'uncertain'
+                          ? '/facu-dudando.png'
+                          : '/facu-avatar-3d.png'
+                    }
+                    alt="Mini Facu"
+                    className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           <div className="min-w-0">
             <span className="text-xs text-[#F4F4F2] font-medium block truncate">
-              {language === 'es' ? 'Preguntame lo que quieras' : 'Ask me anything'}
+              {mascotMood === 'thinking'
+                ? language === 'es'
+                  ? 'Pensando...'
+                  : 'Thinking...'
+                : mascotMood === 'uncertain'
+                  ? language === 'es'
+                    ? 'Mmm, de eso no sé...'
+                    : 'Hmm, not sure on that...'
+                  : language === 'es'
+                    ? 'Preguntame lo que quieras'
+                    : 'Ask me anything'}
             </span>
           </div>
         </div>
@@ -169,7 +256,7 @@ export const MenuChatbot = ({ onSelectSection, onReplayTour }) => {
           {hasChat && (
             <button
               type="button"
-              onClick={() => setMessages([])}
+              onClick={handleReset}
               title={language === 'es' ? 'Limpiar chat' : 'Clear chat'}
               className="text-[#6B7280] hover:text-[#F4F4F2] transition-colors cursor-pointer"
             >

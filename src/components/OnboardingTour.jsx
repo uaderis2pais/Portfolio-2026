@@ -27,8 +27,8 @@ const STEPS = {
     {
       id: 'chat',
       target: '[data-tour="chat"]',
-      title: 'Yo me quedo acá en el chat',
-      body: 'Si te queda alguna duda sobre mi laburo, mis proyectos o querés tirar alguna pregunta random, escribime acá que respondo por mí 👋',
+      title: '¡Me despido y me quedo acá!',
+      body: 'Te dejo explorar tranquilo. Yo me quedo acá abajo en el chat por si tenés cualquier duda sobre mi laburo, mis proyectos o algún dato random 👋',
     },
   ],
   en: [
@@ -53,8 +53,8 @@ const STEPS = {
     {
       id: 'chat',
       target: '[data-tour="chat"]',
-      title: "I'll hang out right here",
-      body: 'Got questions about my work, projects, or just want a random fun fact? Message me down here anytime 👋',
+      title: "That's it—see you in the chat!",
+      body: "I'll say goodbye here and hang out right down in the chat in case you have any questions about my work, projects, or random fun facts 👋",
     },
   ],
 };
@@ -231,15 +231,18 @@ export const OnboardingTour = ({ open, onFinish }) => {
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
             className={`fixed z-20 w-[calc(100vw-2rem)] max-w-[470px] flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4 ${positionClass}`}
           >
-            {/* Floating 3D Character Avatar (Outside Bubble) */}
+            {/* Floating 3D Character Avatar / Video (Outside Bubble) */}
             <motion.div
               key={`char-${stepIndex}`}
-              initial={{ opacity: 0, scale: 0.85, y: 14, rotate: -6 }}
+              initial={{ opacity: 0, scale: 0.85, y: 14, rotate: -4 }}
               animate={{
                 opacity: 1,
                 scale: 1,
-                y: [0, -7, 0],
-                rotate: [0, 2.5, -1.5, 0],
+                y: [0, -6, 0],
+                rotate:
+                  currentStep.id === 'welcome' || currentStep.id === 'chat'
+                    ? 0
+                    : [0, 2.5, -1.5, 0],
               }}
               transition={{
                 opacity: { duration: 0.3 },
@@ -249,12 +252,30 @@ export const OnboardingTour = ({ open, onFinish }) => {
               }}
               className="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 select-none pointer-events-none"
             >
-              <div className="absolute inset-4 rounded-full bg-[#B8FF3C]/18 blur-2xl" />
-              <img
-                src="/facu-avatar-3d.png"
-                alt="Facu 3D guide"
-                className="relative z-10 w-full h-full object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)]"
-              />
+              <div className="absolute inset-3 rounded-full bg-[#B8FF3C]/20 blur-2xl" />
+              {currentStep.id === 'welcome' || currentStep.id === 'chat' ? (
+                <div className="relative z-10 w-full h-full rounded-full overflow-hidden border-2 border-[#B8FF3C]/55 shadow-[0_14px_32px_rgba(0,0,0,0.75)] bg-[#14161E]">
+                  <video
+                    key={currentStep.id}
+                    src={
+                      currentStep.id === 'chat'
+                        ? '/facu-despidiendose.mp4'
+                        : '/facu-saludando.mp4'
+                    }
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover object-top scale-[1.16]"
+                  />
+                </div>
+              ) : (
+                <img
+                  src="/facu-avatar-3d.png"
+                  alt="Facu 3D guide"
+                  className="relative z-10 w-full h-full object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)]"
+                />
+              )}
             </motion.div>
 
             {/* Minimalist Speech Bubble */}

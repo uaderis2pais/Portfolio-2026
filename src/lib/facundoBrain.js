@@ -271,14 +271,16 @@ export function getLocalFacundoReply(input, language = 'es') {
     return {
       reply: language === 'en' ? bestIntent.replyEn : bestIntent.replyEs,
       actionSection: bestIntent.actionSection || null,
+      uncertain: false,
     };
   }
 
   return {
     reply:
       language === 'en'
-        ? "Good question! I might not have that exact detail cached here—feel free to ask about my role at Soo! Human, my projects, stack, or degree, or drop me a message at facubpais@gmail.com."
+        ? "Good question! I don't have that exact info cached here—feel free to ask about my role at Soo! Human, my projects, stack, or degree, or drop me a message at facubpais@gmail.com."
         : '¡Buena pregunta! De eso puntual no tengo el dato cargado acá, pero podés preguntarme por mi laburo en Soo! Human, mis proyectos (Vía Libre, Amargo y Dulce, Pérez Muebles, GORDO Club), mi stack o mi título en UADER. Si no, escribime directo a facubpais@gmail.com.',
     actionSection: null,
+    uncertain: true,
   };
 }
