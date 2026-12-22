@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Copy, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profileInfo } from '../data/portfolioData';
+import { soundEngine } from '../lib/soundEngine';
 
 export const Contact = () => {
   const { language, t } = useLanguage();
@@ -12,6 +13,7 @@ export const Contact = () => {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(profileInfo.email);
+      soundEngine.playSuccess();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -33,6 +35,7 @@ export const Contact = () => {
       });
 
       if (response.ok) {
+        soundEngine.playSuccess();
         setStatus('SUCCESS');
         form.reset();
       } else {

@@ -149,6 +149,12 @@ body {
   scrollbar-width: none;
 }
 
+/* Custom desktop cursor (only added on pointer: fine devices) */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -6,6 +6,7 @@ import { profileInfo } from '../data/portfolioData';
 import { GlobeInteractive } from './ui/cobe-globe';
 import { SpiralAnimation } from './ui/spiral-animation';
 import { Boxes } from './ui/background-boxes';
+import { soundEngine } from '../lib/soundEngine';
 
 const MENU_ITEMS = {
   es: [
@@ -172,8 +173,12 @@ export const InteractiveMenuHub = ({ ready = true, onSelectSection }) => {
                 <motion.button
                   key={item.id}
                   type="button"
+                  data-sound="custom"
                   onClick={() => onSelectSection(item.id)}
-                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseEnter={() => {
+                    setHoveredId(item.id);
+                    soundEngine.playHover(idx * 0.8);
+                  }}
                   onFocus={() => setHoveredId(item.id)}
                   initial={ready ? { opacity: 0, y: 18 } : false}
                   animate={{

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
+import { soundEngine } from '../lib/soundEngine';
 
 // Urban intersection graph (coordinates in 480x290 viewBox)
 const NODES = {
@@ -122,9 +123,11 @@ export const ViaLibreSimulator = () => {
   const [activeHazards, setActiveHazards] = useState(['h1']);
 
   const toggleHazard = (id) => {
-    setActiveHazards((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setActiveHazards((prev) => {
+      const removing = prev.includes(id);
+      soundEngine.playToggle(!removing);
+      return removing ? prev.filter((item) => item !== id) : [...prev, id];
+    });
   };
 
   const { path, distance, blocked } = useMemo(

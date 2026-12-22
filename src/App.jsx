@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { KineticBackground } from './components/KineticBackground';
+import { MinimalCursor } from './components/MinimalCursor';
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { CommandPalette } from './components/CommandPalette';
@@ -13,6 +14,7 @@ import { Skills } from './components/Skills';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { CredentialsPage } from './pages/CredentialsPage';
+import { soundEngine } from './lib/soundEngine';
 
 const PATH_TO_VIEW = {
   '/': 'menu',
@@ -52,6 +54,56 @@ function App() {
   const [heroReady, setHeroReady] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [activeView, setActiveView] = useState(getViewFromPath);
+  const [soundEnabled, setSoundEnabled] = useState(() => soundEngine.isEnabled());
+
+  const handleToggleSound = useCallback(() => {
+    const next = soundEngine.toggle();
+    setSoundEnabled(next);
+  }, []);
+
+  // Global subtle UI sound delegation (hover ticks & soft clicks)
+  useEffect(() => {
+    let lastInteractiveEl = null;
+
+    const onPointerOver = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const el = e.target.closest('button, a, [role="button"]');
+      if (!el || el === lastInteractiveEl) return;
+      lastInteractiveEl = el;
+      if (el.dataset.sound === 'none' || el.dataset.sound === 'custom') return;
+      soundEngine.playHover();
+    };
+
+    const onPointerOut = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const el = e.target.closest('button, a, [role="button"]');
+      if (el && el === lastInteractiveEl) {
+        const related = e.relatedTarget;
+        if (!(related instanceof Element) || !el.contains(related)) {
+          lastInteractiveEl = null;
+        }
+      }
+    };
+
+    const onPointerDown = (e) => {
+      // Unlock Web Audio context on first user gesture
+      soundEngine.ensureContext();
+      if (!(e.target instanceof Element)) return;
+      const el = e.target.closest('button, a, [role="button"]');
+      if (!el) return;
+      if (el.dataset.sound === 'none' || el.dataset.sound === 'custom') return;
+      soundEngine.playClick();
+    };
+
+    document.addEventListener('pointerover', onPointerOver, { passive: true });
+    document.addEventListener('pointerout', onPointerOut, { passive: true });
+    document.addEventListener('pointerdown', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('pointerover', onPointerOver);
+      document.removeEventListener('pointerout', onPointerOut);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -68,6 +120,7 @@ function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    soundEngine.playNavigate(nextView === 'menu' ? 'back' : 'enter');
     setActiveView(nextView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -123,6 +176,7 @@ function App() {
 
   return (
     <div className="relative min-h-screen bg-[#07080B] text-[#F4F4F2] font-sans overflow-x-clip">
+      <MinimalCursor />
       <Preloader onDone={() => setHeroReady(true)} />
       <KineticBackground />
       <div className="noise-overlay" aria-hidden="true" />
@@ -130,6 +184,8 @@ function App() {
       <Navbar
         activeView={activeView}
         onNavigate={navigateTo}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
       />
       <CommandPalette
         open={commandOpen}

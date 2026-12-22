@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Download } from 'lucide-react';
+import { Download, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { profileInfo } from '../data/portfolioData';
 
@@ -13,7 +13,7 @@ const VIEW_LABEL_KEYS = {
   contact: 'nav.contact',
 };
 
-export const Navbar = ({ activeView = 'menu', onNavigate }) => {
+export const Navbar = ({ activeView = 'menu', onNavigate, soundEnabled = true, onToggleSound }) => {
   const { language, toggleLanguage, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
 
@@ -62,8 +62,31 @@ export const Navbar = ({ activeView = 'menu', onNavigate }) => {
           )}
         </div>
 
-        {/* Right: Minimal ES/EN + CV */}
+        {/* Right: Minimal Sound + ES/EN + CV */}
         <div className="flex items-center gap-4 text-xs font-mono">
+          <button
+            type="button"
+            data-sound="custom"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
+            title={
+              language === 'es'
+                ? soundEnabled
+                  ? 'Silenciar sonidos'
+                  : 'Activar sonidos'
+                : soundEnabled
+                  ? 'Mute UI sounds'
+                  : 'Enable UI sounds'
+            }
+            className={`transition-colors cursor-pointer ${
+              soundEnabled
+                ? 'text-[#B8FF3C] hover:text-[#F4F4F2]'
+                : 'text-[#626878] hover:text-[#C7CCD8]'
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
+
           <button
             type="button"
             onClick={toggleLanguage}
