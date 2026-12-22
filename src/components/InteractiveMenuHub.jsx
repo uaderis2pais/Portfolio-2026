@@ -104,6 +104,24 @@ function MinimalGallery({ language }) {
             >
               <div className="absolute inset-0 bg-[#0A0C12] z-10 [mask-image:radial-gradient(transparent_22%,white_88%)] pointer-events-none" />
               <Boxes />
+              <div className="relative z-20 text-center px-6 pointer-events-none select-none">
+                <p className="font-display font-semibold text-xl sm:text-2xl tracking-tight text-[#F4F4F2] drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)]">
+                  <span className="md:hidden">
+                    {language === 'es' ? 'Tocá los bloques' : 'Tap the blocks'}
+                  </span>
+                  <span className="hidden md:inline">
+                    {language === 'es' ? 'Pasá el cursor' : 'Hover the grid'}
+                  </span>
+                </p>
+                <p className="font-mono text-[11px] text-[#B8FF3C]/85 mt-1.5">
+                  <span className="md:hidden">
+                    {language === 'es' ? 'Clickeá para iluminar' : 'Tap to light up'}
+                  </span>
+                  <span className="hidden md:inline">
+                    {language === 'es' ? 'Mové o clickeá la grilla' : 'Move or click the grid'}
+                  </span>
+                </p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

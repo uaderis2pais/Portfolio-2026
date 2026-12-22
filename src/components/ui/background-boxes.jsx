@@ -26,6 +26,17 @@ export const BoxesCore = ({ className, ...rest }) => {
     e.currentTarget.style.transition = "background-color 2s";
   }, []);
 
+  const handleTouchTap = useCallback((e) => {
+    const el = e.currentTarget;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    el.style.backgroundColor = color;
+    el.style.transition = "background-color 0s";
+    setTimeout(() => {
+      el.style.backgroundColor = "";
+      el.style.transition = "background-color 1.4s";
+    }, 350);
+  }, []);
+
   return (
     <div
       style={{
@@ -46,6 +57,7 @@ export const BoxesCore = ({ className, ...rest }) => {
             <div
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
+              onPointerDown={handleTouchTap}
               key={`col` + j}
               className="w-16 h-8 border-r border-t border-white/[0.08] relative cursor-pointer"
             >
