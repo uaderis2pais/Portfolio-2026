@@ -6,6 +6,7 @@ import { profileInfo } from '../data/portfolioData';
 import { GlobeInteractive } from './ui/cobe-globe';
 import { SpiralAnimation } from './ui/spiral-animation';
 import { Boxes } from './ui/background-boxes';
+import { MenuChatbot } from './MenuChatbot';
 import { soundEngine } from '../lib/soundEngine';
 
 const MENU_ITEMS = {
@@ -51,7 +52,7 @@ function MinimalGallery({ language }) {
           if (slide === 2) setHoveringGrid(true);
         }}
         onMouseLeave={() => setHoveringGrid(false)}
-        className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-[#0A0C12]/60 border border-white/[0.05]"
+        className="relative w-full aspect-[4/3.5] max-h-[310px] rounded-[2rem] overflow-hidden bg-[#0A0C12]/60 border border-white/[0.05]"
       >
         <AnimatePresence mode="wait">
           {slide === 0 && (
@@ -84,12 +85,14 @@ function MinimalGallery({ language }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.03 }}
               transition={{ duration: 0.45 }}
-              className="absolute inset-0 flex items-center justify-center p-4"
+              className="absolute inset-0 flex items-center justify-center p-3"
             >
-              <GlobeInteractive
-                speed={0.0105}
-                onCycleComplete={() => setSlide(2)}
-              />
+              <div className="w-full max-w-[270px]">
+                <GlobeInteractive
+                  speed={0.0105}
+                  onCycleComplete={() => setSlide(2)}
+                />
+              </div>
             </motion.div>
           )}
 
@@ -250,14 +253,15 @@ export const InteractiveMenuHub = ({ ready = true, onSelectSection }) => {
           </nav>
         </div>
 
-        {/* Right: Minimal Gallery */}
+        {/* Right: Minimal Gallery + Interactive Facundo Chatbot */}
         <motion.div
           initial={ready ? { opacity: 0, scale: 0.96 } : false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 flex items-center justify-center"
+          className="lg:col-span-5 flex flex-col items-center justify-center"
         >
           <MinimalGallery language={language} />
+          <MenuChatbot onSelectSection={onSelectSection} />
         </motion.div>
       </div>
 
