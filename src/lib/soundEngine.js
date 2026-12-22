@@ -69,8 +69,8 @@ class SoundEngine {
     filter.frequency.setValueAtTime(1600, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.022, now + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    gain.gain.linearRampToValueAtTime(0.065, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
 
     osc.connect(filter);
     filter.connect(gain);
@@ -94,8 +94,8 @@ class SoundEngine {
     osc.frequency.exponentialRampToValueAtTime(145, now + 0.042);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.052, now + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+    gain.gain.linearRampToValueAtTime(0.13, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -125,8 +125,8 @@ class SoundEngine {
       filter.frequency.setValueAtTime(1400, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(0.036, start + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.095);
+      gain.gain.linearRampToValueAtTime(0.095, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.1);
 
       osc.connect(filter);
       filter.connect(gain);
@@ -151,8 +151,8 @@ class SoundEngine {
     osc.frequency.exponentialRampToValueAtTime(on ? 640 : 390, now + 0.038);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.038, now + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.044);
+    gain.gain.linearRampToValueAtTime(0.095, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -178,8 +178,8 @@ class SoundEngine {
       osc.frequency.setValueAtTime(freq, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(0.032, start + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      gain.gain.linearRampToValueAtTime(0.085, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
